@@ -48,8 +48,7 @@ const {
 } = require('../../../lib/vocabularies');
 
 const { publishTemplatesUsing } = require('../../../lib/template_vocab');
-
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const { escapeRegex } = require('../../../lib/utils');
 
 const vocabularyError = (err) => {
 
