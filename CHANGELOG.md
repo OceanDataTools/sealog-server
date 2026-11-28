@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 2.6.0 (2026-11-29)
 
 ### Features
 
@@ -17,10 +17,12 @@ All notable changes to this project will be documented in this file.
 
 * Editing an event no longer gives an ID to a sequence option the stored event didn't have (e.g. one added to the template later), unless one is typed. A client's first step, an event created without options and then updated with them, still gets its IDs (#216)
 * Saving an event loads its templates once, and the cruise and lowering covering it once, instead of per lookup; shared helpers moved to `lib/utils.js` (#218)
+* Placeholders are filled in only where a template put them (a text option's default, a static text value). Text a logger types is kept as typed, braces included, instead of being filled in or dropped when a placeholder can't be filled (#222)
 
 ### Upgrade Notes
 
-* The next sealog-client-vessel sends `event_template_id`, which a 2.5.0 server rejects (`400`). Upgrade the server first, or both together
+* sealog-client-vessel 2.6.0 sends `event_template_id`, which a 2.5.0 server rejects (`400`). Upgrade the server first, or both together
+* The optional Python tools in `misc/` still require Python 3.11+, now also for python-dateutil 4; CI checks them on 3.11 (#208, #223)
 * Event responses, exports and websocket messages are unchanged unless `template_refs=true` is passed, so existing clients and the `sealog_*_data_export` scripts keep their output format
 * Events logged before the upgrade have no `event_template_id` or `event_option_sequence`; they're matched to templates by `event_value` and option names, as before
 * A new `events` index (`event_options.event_option_sequence` with `event_option_value`) is built in the background on existing databases
@@ -29,7 +31,11 @@ All notable changes to this project will be documented in this file.
 
 * A sequence option hidden by its template's visibility rule no longer takes an ID (#189)
 * Vocabulary labels containing `,` or `;` (44 and 14 of the bundled L22 labels, e.g. `N200 - Kemp et al. (1929); Marr (1938)`) work as checkbox defaults, map to their notations and meet conditions. Stored formats are unchanged (#217)
-* Dependencies updated for Dependabot alerts (#191)
+* An edit that brings a hidden sequence option into view (or gives it a sequence by condition) gives it an ID again, as in 2.5.0 (#222)
+* Editing an event stored without `event_options` no longer fails with a `503` (#222)
+* Empty `event_option_sequences`, `event_option_sequence_new_when` and `event_option_static_values` lists are ignored on options of any type instead of rejected (#222)
+* Conditions split checkbox values against the option's own values too, so a ticked label containing `; X` no longer meets a condition on `X` (#222)
+* Dependencies updated: Dependabot alerts (#191), pymongo 4.20.1 and pyyaml 6.0.4 (#207), python-dateutil 4 (#208), lint-staged 17 (#209)
 
 ## 2.5.0 (2026-11-26)
 
