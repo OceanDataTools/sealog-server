@@ -28,7 +28,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.x'
+          # The minimum for misc/ (see INSTALL.md), so newer-only syntax or
+          # packages fail here
+          python-version: '3.11'
           cache: pip
       - run: pip install -r requirements.txt
 
