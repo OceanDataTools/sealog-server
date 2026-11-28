@@ -11,7 +11,7 @@ AUTHOR:     Webb Pinner
 COMPANY:    OceanDataTools.org
 VERSION:    2.0
 CREATED:    2021-01-01
-REVISION:   2026-04-15
+REVISION:   2026-11-28
 
 LICENSE INFO:   This code is licensed under MIT license (see LICENSE.txt for details)
                 Copyright (C) OceanDataTools.org 2025
@@ -27,14 +27,22 @@ from misc.python_sealog.settings import API_SERVER_URL, HEADERS, EVENT_EXPORTS_A
 from misc.python_sealog._request import _request, _parse
 
 
-def _export_params(export_format, add_record_ids, event_filter, start_ts=None, stop_ts=None):
-    '''Build the query params dict for event export requests.'''
+def _export_params(export_format, add_record_ids, event_filter, start_ts=None, stop_ts=None,
+                   template_refs=False):
+    '''
+    Build the query params dict for event export requests.  template_refs
+    includes the template each event was logged from (event_template_id) and
+    the sequence each ID came from (event_option_sequence), e.g. for a full
+    backup; it's left out of the request unless set.
+    '''
     event_filter = event_filter or []
     if not isinstance(event_filter, list):
         logging.warning("DEPRECIATED: event_filter should be an array of strings")
         event_filter = [event_filter]
 
     params = {'format': export_format, 'add_record_ids': add_record_ids}
+    if template_refs:
+        params['template_refs'] = True
     if event_filter:
         params['value'] = event_filter
     if start_ts is not None:
@@ -45,54 +53,64 @@ def _export_params(export_format, add_record_ids, event_filter, start_ts=None, s
 
 
 def get_event_export(event_uid, export_format='json', event_filter=None, add_record_ids=False,
-                     api_server_url=API_SERVER_URL, headers=HEADERS):
+                     template_refs=False, api_server_url=API_SERVER_URL, headers=HEADERS):
     '''
-    Return the event_export for the event with the given event_uid.
+    Return the event_export for the event with the given event_uid.  Set
+    template_refs to include the template and sequence references (see
+    _export_params).
     '''
     url = api_server_url + EVENT_EXPORTS_API_PATH + '/' + event_uid
-    params = _export_params(export_format, add_record_ids, event_filter)
+    params = _export_params(export_format, add_record_ids, event_filter,
+                            template_refs=template_refs)
     return _parse(_request('GET', url, params=params, headers=headers),
                   export_format, accept_any=True)
 
 
 def get_event_exports(export_format='json', event_filter=None, start_ts=None, stop_ts=None,
-                      add_record_ids=False, api_server_url=API_SERVER_URL, headers=HEADERS):
+                      add_record_ids=False, template_refs=False,
+                      api_server_url=API_SERVER_URL, headers=HEADERS):
     '''
     Return all event_exports.  Returns the records as json objects by default.
     Set export_format to 'csv' to return the records in csv format.  Optionally
-    set an event_filter to limit the returned events.
+    set an event_filter to limit the returned events.  Set template_refs to
+    include the template and sequence references (see _export_params).
     '''
     url = api_server_url + EVENT_EXPORTS_API_PATH
-    params = _export_params(export_format, add_record_ids, event_filter, start_ts, stop_ts)
+    params = _export_params(export_format, add_record_ids, event_filter, start_ts, stop_ts,
+                            template_refs)
     return _parse(_request('GET', url, params=params, headers=headers),
                   export_format, accept_any=True)
 
 
 def get_event_exports_by_cruise(cruise_uid, export_format='json', event_filter=None,
-                                add_record_ids=False, api_server_url=API_SERVER_URL,
-                                headers=HEADERS):
+                                add_record_ids=False, template_refs=False,
+                                api_server_url=API_SERVER_URL, headers=HEADERS):
     '''
     Return event_exports for the cruise with the given cruise_uid.  Returns
     the records as json objects by default.  Set export_format to 'csv' to
     return the records in csv format.  Optionally set an event_filter to limit
-    the returned events.
+    the returned events.  Set template_refs to include the template and
+    sequence references (see _export_params).
     '''
     url = api_server_url + EVENT_EXPORTS_API_PATH + '/bycruise/' + cruise_uid
-    params = _export_params(export_format, add_record_ids, event_filter)
+    params = _export_params(export_format, add_record_ids, event_filter,
+                            template_refs=template_refs)
     return _parse(_request('GET', url, params=params, headers=headers),
                   export_format, accept_any=True)
 
 
 def get_event_exports_by_lowering(lowering_uid, export_format='json', event_filter=None,
-                                  add_record_ids=False, api_server_url=API_SERVER_URL,
-                                  headers=HEADERS):
+                                  add_record_ids=False, template_refs=False,
+                                  api_server_url=API_SERVER_URL, headers=HEADERS):
     '''
     Return event_exports for the lowering with the given lowering_uid.  Returns
     the records as json objects by default.  Set export_format to 'csv' to
     return the records in csv format.  Optionally set an event_filter to limit
-    the returned events.
+    the returned events.  Set template_refs to include the template and
+    sequence references (see _export_params).
     '''
     url = api_server_url + EVENT_EXPORTS_API_PATH + '/bylowering/' + lowering_uid
-    params = _export_params(export_format, add_record_ids, event_filter)
+    params = _export_params(export_format, add_record_ids, event_filter,
+                            template_refs=template_refs)
     return _parse(_request('GET', url, params=params, headers=headers),
                   export_format, accept_any=True)
