@@ -9,7 +9,9 @@ const {
 const { filePreProcessor } = require('../lib/utils');
 const { ensureCollectionIndexes } = require('../lib/db_indexes');
 const { sequenceCountersTable, sequencesTable } = require('../lib/sequences');
+const { setVisibility } = require('../lib/vocabularies');
 const DemoSequences = require('../demo/demo_sequences.json');
+const DemoVocabularies = require('../demo/demo_vocabularies.json');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -169,6 +171,19 @@ exports.plugin = {
     }
     catch (err) {
       console.error('CREATE ERROR:', err.code);
+      throw (err);
+    }
+
+
+    // Registered after db_vocabularies, so the seed bundle is already loaded
+    console.log('Setting Vocabulary Term Visibility');
+    try {
+      for (const { collection, visibility } of DemoVocabularies) {
+        await setVisibility(db, collection, visibility);
+      }
+    }
+    catch (err) {
+      console.error('UPDATE ERROR:', err.code);
       throw (err);
     }
 
