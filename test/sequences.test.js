@@ -520,9 +520,42 @@ describe('ID sequences', () => {
       expect(res.statusCode).to.equal(400);
       expect(res.result.message).to.equal('Option "Filename": its default value names sequence nope, which doesn\'t exist on this server');
 
-      res = await request('POST', '/event_templates', adminJwt, castTemplate('BAD', [{ ...text('Label', '{seq:ctd_cast}'), event_option_type: 'static text' }]));
+      res = await request('POST', '/event_templates', adminJwt, castTemplate('BAD', [{ ...text('Label', '{seq:ctd_cast}'), event_option_type: 'dropdown', event_option_values: ['{seq:ctd_cast}'] }]));
       expect(res.statusCode).to.equal(400);
-      expect(res.result.message).to.contain('only text options can hold placeholders');
+      expect(res.result.message).to.contain('only text and static text options can hold placeholders');
+
+      const kind = { ...actionOption, event_option_name: 'Kind' };
+      const label = { ...text('Label', '{seq:ctd_cast}'), event_option_type: 'static text', event_option_static_values: [{ value: '{seq:nope}', when: [{ event_option_name: 'Kind', event_option_values: ['start'] }] }] };
+      res = await request('POST', '/event_templates', adminJwt, castTemplate('BAD', [kind, label]));
+      expect(res.statusCode).to.equal(400);
+      expect(res.result.message).to.equal('Option "Label": its value names sequence nope, which doesn\'t exist on this server');
+    });
+
+    it('fills in static text values, including those picked by condition', async () => {
+      const staticText = (name, value, extra = {}) => ({ ...text(name, value), event_option_type: 'static text', ...extra });
+      const towyo = [{ event_option_name: 'Action', event_option_values: ['bottle'] }];
+      const label = staticText('Label', '{seq:ctd_cast}', { event_option_static_values: [{ value: '{cruise_id}_TY{mm}', when: towyo }] });
+      expect((await request('POST', '/event_templates', adminJwt, castTemplate('CTD_LABEL', [actionOption, label]))).statusCode).to.equal(201);
+
+      await log('CTD', 1, [action('start')]);
+      expect(await log('CTD_LABEL', 2, [action('start'), { event_option_name: 'Label', event_option_value: '{seq:ctd_cast}' }])).to.include({ label: 'NA123-C001' });
+      expect(await log('CTD_LABEL', 3, [action('bottle'), { event_option_name: 'Label', event_option_value: '{cruise_id}_TY{mm}' }])).to.include({ label: 'NA123_TY01' });
+
+      // Its own sequence option's ID, as assigned on save
+      const castLabel = staticText('Cast', '{seq:ctd_cast}.hex');
+      expect((await request('POST', '/event_templates', adminJwt, castTemplate('CTD_CAST', [castOption, actionOption, castLabel]))).statusCode).to.equal(201);
+      expect(await log('CTD_CAST', 4, [action('start'), { event_option_name: 'Cast', event_option_value: '{seq:ctd_cast}.hex' }])).to.include({ cast_id: 'NA123-C002', cast: 'NA123-C002.hex' });
+    });
+
+    it('refuses to delete a sequence a static text value refers to', async () => {
+      await db.collection(eventTemplatesTable).deleteMany({});
+      const towyo = [{ event_option_name: 'Action', event_option_values: ['bottle'] }];
+      const label = { ...text('Label', 'x'), event_option_type: 'static text', event_option_static_values: [{ value: '{seq:ctd_cast}', when: towyo }] };
+      expect((await request('POST', '/event_templates', adminJwt, castTemplate('CTD_LABEL', [actionOption, label]))).statusCode).to.equal(201);
+
+      const res = await request('DELETE', '/sequences/ctd_cast', adminJwt);
+      expect(res.statusCode).to.equal(409);
+      expect(res.result.message).to.contain('CTD_LABEL');
     });
 
     it('fills in the cruise and the event\'s date', async () => {
