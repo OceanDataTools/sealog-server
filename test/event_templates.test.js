@@ -481,6 +481,14 @@ describe('Event Templates API', () => {
       expect(template.event_options[0].event_option_default_value).to.equal('');
     });
 
+    it('keeps a checkbox default whose label contains a comma', async () => {
+      await db.collection(vocabularyTermsTable).insertMany([term('L22', 'TOOL0200', 'Niskin bottle, 10 L'), term('L22', 'TOOL0201', 'Niskin bottle')]);
+      const res = await createTemplate([option({ event_option_name: 'Gear', event_option_type: 'checkboxes', event_option_default_value: 'Niskin bottle, 10 L, SBE 25 CTD, Gone', event_option_vocab: { collection: 'L22', terms: ['TOOL0200', 'TOOL0201', 'TOOL0035'] } })]);
+      expect(res.statusCode).to.equal(201);
+
+      expect((await getTemplate(res.result.insertedId)).event_options[0].event_option_default_value).to.equal('Niskin bottle, 10 L, SBE 25 CTD');
+    });
+
     it('returns the notation of each value in the same order', async () => {
       const res = await createTemplate([
         option({ event_option_vocab: { collection: 'L22' } }),
