@@ -262,7 +262,11 @@ exports.plugin = {
           <p>A <strong>static text</strong> option can pick its value by condition: <strong>event_option_static_values</strong> \
           (<strong>[{ value, when: [conditions] }]</strong>, or <strong>{ term, when }</strong> with a vocabulary) is checked \
           in order, and clients show the first whose conditions the event meets, else the option\'s own value or term \
-          (optional then). Reads fill in each term\'s <strong>value</strong> and <strong>notation</strong>.</p>',
+          (optional then). Reads fill in each term\'s <strong>value</strong> and <strong>notation</strong>.</p>\
+          <p>A text option\'s default and a static text option\'s values can hold placeholders, filled in when \
+          events are saved: <strong>{seq:name}</strong> (the event\'s own ID on that sequence, else its current ID), \
+          <strong>{cruise_id}</strong>, <strong>{lowering_id}</strong> and the event\'s date as <strong>{yyyy} {yy} {mm} \
+          {dd} {doy}</strong> (UTC). An option with a placeholder that has no value is left out of the event.</p>',
         tags: ['event_templates','api']
       }
     });
