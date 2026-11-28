@@ -11,7 +11,7 @@ AUTHOR:     Webb Pinner
 COMPANY:    OceanDataTools.org
 VERSION:    1.0
 CREATED:    2024-07-01
-REVISION:   2024-08-25
+REVISION:   2026-11-28
 
 LICENSE INFO:   This code is licensed under MIT license (see LICENSE.txt for details)
                 Copyright (C) OceanDataTools.org 2025
@@ -94,6 +94,7 @@ event_schema = {
         "event_author": {"type": "string"},
         "event_value": {"type": "string"},
         "event_free_text": {"type": "string"},
+        "event_template_id": {"type": "string"},
         "event_options": {
             "type": "array",
             "items": {
@@ -102,6 +103,7 @@ event_schema = {
                     "event_option_name": {"type": "string"},
                     "event_option_value": {"type": "string"},
                     "event_option_notation": {"type": "string"},
+                    "event_option_sequence": {"type": "string"},
                 },
                 "required": ["event_option_name", "event_option_value"]
             }
@@ -200,6 +202,10 @@ def _convert_event_record(record):
     try:
         new_record = _convert_record(record)
         new_record['ts'] = {"$date": new_record['ts']}
+
+        # Exported with template_refs: the template the event was logged from
+        if new_record.get('event_template_id'):
+            new_record['event_template_id'] = {"$oid": new_record['event_template_id']}
 
         return new_record
 
