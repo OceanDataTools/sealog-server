@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Features
+
+* Sequence options can pick their sequence by condition (`event_option_sequences`: `[{ sequence, when }]`). The first entry whose conditions the event's values meet is used, else `event_option_sequence`, else the option gets no ID; e.g. a Cast ID numbered from `ctd_cast` for profiles and `tow-yo` for tow-yos. Current IDs and duplicate checks count an ID only under the sequence it was picked from (#203)
+* Text option defaults can hold placeholders, filled in when the event is saved: a sequence's ID (`{seq:name}`), the cruise or lowering covering the event (`{cruise_id}`, `{lowering_id}`) and the event's UTC date (`{yyyy}` `{yy}` `{mm}` `{dd}` `{doy}`), with text around them, e.g. `{seq:ctd_cast}.hex` or `{cruise_id}_XBT_{yyyy}{mm}{dd}.edf`. `{seq:name}` takes the ID the event's own sequence option was given, else the sequence's current ID. An option whose placeholder has no value (no ID yet, no cruise) is left out and the event still saves. Templates may use placeholders only in text and static text options, and only name sequences that exist (#199, #201)
+* Static text options can pick their value by condition (`event_option_static_values`: `[{ value, when }]`, or `[{ term, when }]` for vocabulary-backed static text) (#211), and can hold the same placeholders, e.g. a read-only current cast ID (#213)
+* Events record the template they were logged from (`event_template_id`, sent by clients on `POST`/`PATCH /events`). Sequence IDs, placeholders and vocabulary notations follow that template instead of any template with the same `event_value` and option names, which couldn't be told apart (e.g. the vessel demo's CTD Status and CTD Problem, where a static `{seq:ctd_cast}` was saved unfilled). Each sequence ID records the sequence it came from (`event_option_sequence`), and the current-ID and duplicate checks use it, so changing a template's `event_value`, option names or conditions mid-cruise no longer hides earlier IDs (#216)
+* `template_refs=true` on the event and event export `GET` routes includes `event_template_id` and `event_option_sequence` (CSV: `event_template_id` and `event_option.<name>.sequence` columns), e.g. for a full backup, and such an export can be `POST`ed back. The `misc/python_sealog` event and event export getters take `template_refs`, and `db_import_utils` imports both fields (#216, #219)
+* Vessel demo: templates using the seeded vocabularies, CTD cast, tow-yo, AUV dive and XBT cast sequences, a cruise in progress (restarted on each reset), and the demo site's current templates and L22 term visibility (#193, #195, #197, #214)
+
+### Changed
+
+* Editing an event no longer gives an ID to a sequence option the stored event didn't have (e.g. one added to the template later), unless one is typed. A client's first step, an event created without options and then updated with them, still gets its IDs (#216)
+* Saving an event loads its templates once, and the cruise and lowering covering it once, instead of per lookup; shared helpers moved to `lib/utils.js` (#218)
+
+### Upgrade Notes
+
+* The next sealog-client-vessel sends `event_template_id`, which a 2.5.0 server rejects (`400`). Upgrade the server first, or both together
+* Event responses, exports and websocket messages are unchanged unless `template_refs=true` is passed, so existing clients and the `sealog_*_data_export` scripts keep their output format
+* Events logged before the upgrade have no `event_template_id` or `event_option_sequence`; they're matched to templates by `event_value` and option names, as before
+* A new `events` index (`event_options.event_option_sequence` with `event_option_value`) is built in the background on existing databases
+
+### Fixes
+
+* A sequence option hidden by its template's visibility rule no longer takes an ID (#189)
+* Vocabulary labels containing `,` or `;` (44 and 14 of the bundled L22 labels, e.g. `N200 - Kemp et al. (1929); Marr (1938)`) work as checkbox defaults, map to their notations and meet conditions. Stored formats are unchanged (#217)
+* Dependencies updated for Dependabot alerts (#191)
+
 ## 2.5.0 (2026-11-26)
 
 ### Features
