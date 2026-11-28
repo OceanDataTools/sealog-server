@@ -210,6 +210,20 @@ describe('Vocabulary IDs on event options', () => {
     expect(await notations(res.result.insertedId)).to.equal([]);
   });
 
+  it('maps by the template the event names when templates with the same event_value disagree', async () => {
+    const other = JSON.parse(JSON.stringify(ctdTemplate));
+    other.event_name = 'CTD (other ship)';
+    other.event_options[0].event_option_vocab = { collection: 'L05', terms: ['SBE'] };
+    await db.collection(vocabularyTermsTable).insertOne(term('L05', 'SBE', 'SBE 911plus'));
+    const { insertedId: otherId } = await db.collection(eventTemplatesTable).insertOne(other);
+
+    // Even with an option the template doesn't have
+    const options = [{ event_option_name: 'Instrument', event_option_value: 'SBE 911plus' }, { event_option_name: 'Depth', event_option_value: '100' }];
+    const res = await createEvent({ event_value: 'CTD', event_options: options, event_template_id: otherId.toString() });
+
+    expect(await notations(res.result.insertedId)).to.equal(['instrument=SDN:L05::SBE']);
+  });
+
   it('maps the IDs when templates with the same event_value agree', async () => {
     await db.collection(eventTemplatesTable).insertOne({ ...JSON.parse(JSON.stringify(ctdTemplate)), event_name: 'CTD copy' });
 
