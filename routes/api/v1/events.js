@@ -8,7 +8,9 @@ const {
   addEventRecordIDs,
   flattenEventObjs,
   buildEventCSVHeaders,
-  buildEventsQuery
+  buildEventsQuery,
+  findEventTemplate,
+  showTemplateRefs
 } = require('../../../lib/utils');
 
 const { checkSentNotations, prepareOptionNotations } = require('../../../lib/event_notations');
@@ -54,7 +56,9 @@ const {
   cruisesTable
 } = require('../../../config/db_constants');
 
-const _renameAndClearFields = (doc) => {
+// templateRefs: include the template and sequence references (see
+// showTemplateRefs)
+const _renameAndClearFields = (doc, templateRefs = false) => {
 
   //rename id
   if (doc._id) {
@@ -66,7 +70,7 @@ const _renameAndClearFields = (doc) => {
     doc.id = doc.id.valueOf();
   }
 
-  return doc;
+  return showTemplateRefs(doc, templateRefs);
 };
 
 const isFutureTs = (ts) => {
@@ -178,7 +182,7 @@ exports.plugin = {
 
         }
 
-        results.forEach(_renameAndClearFields);
+        results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
         if (request.query.add_record_ids) {
           results = await addEventRecordIDs(request, results);
@@ -420,7 +424,7 @@ exports.plugin = {
 
         }
 
-        results.forEach(_renameAndClearFields);
+        results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
         if (request.query.add_record_ids) {
           results = await addEventRecordIDs(request, results);
@@ -625,7 +629,7 @@ exports.plugin = {
             // console.log("results:", results);
 
             if (results.length > 0) {
-              results.forEach(_renameAndClearFields);
+              results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
               return h.response(results).code(200);
             }
 
@@ -653,7 +657,7 @@ exports.plugin = {
               return Boom.notFound('No records found' );
             }
 
-            results.forEach(_renameAndClearFields);
+            results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
             if (request.query.add_record_ids) {
               results = await addEventRecordIDs(request, results);
@@ -810,7 +814,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id );
           }
 
-          result = _renameAndClearFields(result);
+          result = _renameAndClearFields(result, request.query.template_refs);
 
           if (request.query.add_record_ids) {
             const temp = await addEventRecordIDs(request, [result]);
@@ -889,6 +893,18 @@ exports.plugin = {
           event.ts = new Date();
         }
 
+        let template = null;
+        if (event.event_template_id) {
+          event.event_template_id = new ObjectID(event.event_template_id);
+          try {
+            template = await findEventTemplate(db, event.event_template_id);
+          }
+          catch (err) {
+            console.log(err);
+            return Boom.serverUnavailable('database error');
+          }
+        }
+
         if (!event.event_options) {
           event.event_options = [];
         }
@@ -904,12 +920,12 @@ exports.plugin = {
             return Boom.badRequest(notationError);
           }
 
-          await prepareOptionNotations(db, event.event_value, event.event_options);
+          await prepareOptionNotations(db, event.event_value, event.event_options, null, template);
 
           // Only when options are sent: a client creating the event before
           // sending its options shouldn't take a number
           try {
-            await assignSequenceIds(db, event.event_value, event.ts, event.event_options, null, event._id);
+            await assignSequenceIds(db, event.event_value, event.ts, event.event_options, null, event._id, template);
           }
           catch (err) {
             return sequenceIdError(err);
@@ -984,7 +1000,12 @@ exports.plugin = {
           <p>An option whose value comes from a vocabulary can include <strong>event_option_notation</strong>: \
           the value\'s notation from the template\'s <strong>event_option_notations</strong>, joined with \';\' for \
           checkboxes. Each must be a term on this server (400 otherwise). Options sent without one are mapped from \
-          the event\'s template(s).</p>',
+          the event\'s template(s).</p>\
+          <p><strong>event_template_id</strong> names the template the event is logged from. Its sequence IDs, \
+          placeholders and notations then follow that template; without one (or if it\'s gone), they follow the \
+          template(s) with the event\'s <strong>event_value</strong> and option names. Each sequence ID records the \
+          sequence it came from (<strong>event_option_sequence</strong>). Neither is returned unless \
+          <strong>template_refs=true</strong> is passed when reading events.</p>',
         tags: ['events','api']
       }
     });
@@ -1034,7 +1055,20 @@ exports.plugin = {
 
         const event = request.payload;
 
+        if (event.event_template_id) {
+          event.event_template_id = new ObjectID(event.event_template_id);
+        }
+
         if (event.event_options) {
+          let template;
+          try {
+            template = await findEventTemplate(db, event.event_template_id || previousEvent.event_template_id);
+          }
+          catch (err) {
+            console.log(err);
+            return Boom.serverUnavailable('database error');
+          }
+
           const temp_event_options = event.event_options.map((event_option) => {
 
             event_option.event_option_name = event_option.event_option_name.toLowerCase().replace(/\s+/g, '_');
@@ -1065,11 +1099,11 @@ exports.plugin = {
 
           // The options sent replace the stored ones; keep the notations of
           // unchanged values the client didn't send and map the rest
-          await prepareOptionNotations(db, event.event_value || previousEvent.event_value, event.event_options, previousEvent.event_options);
+          await prepareOptionNotations(db, event.event_value || previousEvent.event_value, event.event_options, previousEvent.event_options, template);
 
           // Sequence options keep their stored IDs, including when ts changes
           try {
-            await assignSequenceIds(db, event.event_value || previousEvent.event_value, event.ts ? new Date(event.ts) : previousEvent.ts, event.event_options, previousEvent.event_options, previousEvent._id);
+            await assignSequenceIds(db, event.event_value || previousEvent.event_value, event.ts ? new Date(event.ts) : previousEvent.ts, event.event_options, previousEvent.event_options, previousEvent._id, template);
           }
           catch (err) {
             return sequenceIdError(err);
@@ -1134,7 +1168,10 @@ exports.plugin = {
           <p>The <strong>event_options</strong> sent replace the stored ones. An option sent without \
           <strong>event_option_notation</strong> keeps its stored notation if its value is unchanged, or is mapped \
           from the event\'s template(s); an empty notation removes it. A notation sent must be a term on this \
-          server (400 otherwise).</p>',
+          server (400 otherwise).</p>\
+          <p>Sequence IDs follow the template the event names (<strong>event_template_id</strong>, stored or sent). \
+          A sequence option the stored event didn\'t have isn\'t given an ID unless one is sent, except when the \
+          stored event has no options yet.</p>',
         tags: ['events','api']
       }
     });

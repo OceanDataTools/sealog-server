@@ -50,7 +50,8 @@ describe('DB index helper', () => {
     expect(collectionIndexes[eventsTable]).to.equal([
       { key: { ts: -1 } },
       { key: { 'event_options.event_option_notation': 1 } },
-      { key: { 'event_options.event_option_name': 1, 'event_options.event_option_value': 1 } }
+      { key: { 'event_options.event_option_name': 1, 'event_options.event_option_value': 1 } },
+      { key: { 'event_options.event_option_sequence': 1, 'event_options.event_option_value': 1 } }
     ]);
     expect(collectionIndexes[eventAuxDataTable]).to.equal([{ key: { event_id: 1 } }]);
   });

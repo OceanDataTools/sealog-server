@@ -691,6 +691,132 @@ describe('ID sequences', () => {
     });
   });
 
+  describe('the template an event names', () => {
+    const pick = (name, type, values, extra = {}) => ({ event_option_name: name, event_option_type: type, event_option_values: values, event_option_allow_freeform: false, event_option_required: false, ...extra });
+    // Same event_value and option names, as the vessel demo's CTD Status and CTD Problem
+    const ctdTemplate = (event_name, castId) => ({
+      event_name, event_value: 'CTD', event_free_text_required: false, system_template: false, template_categories: [],
+      event_options: [pick('Action', 'dropdown', ['start', 'failure']), castId]
+    });
+    const statusCast = pick('Cast ID', 'sequence', [], { event_option_sequence: 'ctd_cast', event_option_default_value: '', event_option_sequence_new_when: [{ event_option_name: 'Action', event_option_values: ['start'] }] });
+    const problemCast = pick('Cast ID', 'static text', [], { event_option_default_value: '{seq:ctd_cast}' });
+
+    const at = (hour) => `2026-01-05T${String(hour).padStart(2, '0')}:00:00.000Z`;
+    const options = (action, castId) => [{ event_option_name: 'Action', event_option_value: action }, { event_option_name: 'Cast ID', event_option_value: castId }];
+    const castOf = (event) => event.event_options.find((option) => option.event_option_name === 'cast_id');
+
+    let statusId;
+    let problemId;
+
+    const log = async (hour, action, castId, event_template_id) => {
+
+      const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: at(hour), event_options: options(action, castId), event_template_id });
+      expect(res.statusCode).to.equal(201);
+      return await db.collection(eventsTable).findOne({ _id: new ObjectId(res.result.insertedId) });
+    };
+
+    beforeEach(async () => {
+      await db.collection(sequencesTable).insertOne({ name: 'ctd_cast', format: '{cruise_id}-C{n:03}', scope: 'cruise', start: 1, description: '' });
+      statusId = (await request('POST', '/event_templates', adminJwt, ctdTemplate('CTD Status', statusCast))).result.insertedId;
+      problemId = (await request('POST', '/event_templates', adminJwt, ctdTemplate('CTD Problem', problemCast))).result.insertedId;
+    });
+
+    it('follows the template the event names, not another with the same options', async () => {
+      const status = await log(1, 'start', '', statusId);
+      expect(status.event_template_id).to.equal(new ObjectId(statusId));
+      expect(castOf(status)).to.equal({ event_option_name: 'cast_id', event_option_value: 'NA123-C001', event_option_sequence: 'ctd_cast' });
+
+      // Static text refers to the ID; it doesn't hold one of its own
+      const problem = await log(2, 'failure', '{seq:ctd_cast}', problemId);
+      expect(castOf(problem)).to.equal({ event_option_name: 'cast_id', event_option_value: 'NA123-C001' });
+
+      // A template that's gone: matched by event_value and option names
+      const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: at(3), event_options: options('start', ''), event_template_id: '0123456789abcdef01234567' });
+      expect(res.statusCode).to.equal(201);
+      expect(castOf(await db.collection(eventsTable).findOne({ _id: new ObjectId(res.result.insertedId) })).event_option_value).to.equal('NA123-C002');
+    });
+
+    it('finds IDs by the sequence they recorded after the template changes', async () => {
+      await log(1, 'start', '', statusId);
+
+      // The old event_value and option name no longer match the template
+      await db.collection(eventTemplatesTable).updateOne({ _id: new ObjectId(statusId) }, { $set: { event_value: 'CTD_STATUS', 'event_options.1.event_option_name': 'Cast Number' } });
+      expect(castOf(await log(2, 'failure', '{seq:ctd_cast}', problemId)).event_option_value).to.equal('NA123-C001');
+
+      const typed = [{ event_option_name: 'Action', event_option_value: 'start' }, { event_option_name: 'Cast Number', event_option_value: 'NA123-C001' }];
+      const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD_STATUS', ts: at(3), event_options: typed, event_template_id: statusId });
+      expect(res.statusCode).to.equal(409);
+    });
+
+    it('still finds IDs on events saved before they recorded their sequence', async () => {
+      await db.collection(eventsTable).insertOne({ event_author: 'logger', ts: new Date(at(1)), event_value: 'CTD', event_free_text: '', event_options: [{ event_option_name: 'action', event_option_value: 'start' }, { event_option_name: 'cast_id', event_option_value: 'NA123-C007' }] });
+
+      expect(castOf(await log(2, 'failure', '{seq:ctd_cast}', problemId)).event_option_value).to.equal('NA123-C007');
+      const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: at(3), event_options: options('start', 'NA123-C007'), event_template_id: statusId });
+      expect(res.statusCode).to.equal(409);
+    });
+
+    it('keeps the sequence a stored ID recorded when it\'s sent back without one', async () => {
+      const status = await log(1, 'start', '', statusId);
+      await db.collection(sequencesTable).insertOne({ name: 'ctd_towyo', format: '{cruise_id}-T{n:03}', scope: 'cruise', start: 1, description: '' });
+      await db.collection(eventTemplatesTable).updateOne({ _id: new ObjectId(statusId) }, { $set: { 'event_options.1.event_option_sequence': 'ctd_towyo' } });
+
+      expect((await updateEvent(status._id, { event_options: options('start', 'NA123-C001') })).statusCode).to.equal(204);
+      expect(castOf(await db.collection(eventsTable).findOne({ _id: status._id }))).to.equal({ event_option_name: 'cast_id', event_option_value: 'NA123-C001', event_option_sequence: 'ctd_cast' });
+    });
+
+    it('leaves the references out of responses unless asked', async () => {
+      let res = await request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: at(1), event_options: options('start', ''), event_template_id: statusId });
+      const id = res.result.insertedId.toString();
+      const plain = { event_option_name: 'cast_id', event_option_value: 'NA123-C001' };
+      expect(res.result.insertedEvent.event_template_id).to.not.exist();
+      expect(castOf(res.result.insertedEvent)).to.equal(plain);
+
+      res = await request('GET', `/events/${id}`, loggerJwt);
+      expect(res.result.event_template_id).to.not.exist();
+      expect(castOf(res.result)).to.equal(plain);
+      res = await request('GET', `/event_exports/${id}`, loggerJwt);
+      expect(res.result.event_template_id).to.not.exist();
+      expect(castOf(res.result)).to.equal(plain);
+      res = await request('GET', '/events?format=csv', loggerJwt);
+      expect(res.payload).to.not.contain('event_template_id');
+      expect(res.payload).to.not.contain('.sequence');
+
+      res = await request('GET', `/events/${id}?template_refs=true`, loggerJwt);
+      expect(res.result.event_template_id).to.equal(statusId.toString());
+      expect(castOf(res.result)).to.equal({ ...plain, event_option_sequence: 'ctd_cast' });
+      res = await request('GET', `/event_exports/${id}?template_refs=true`, loggerJwt);
+      expect(res.result.event_template_id).to.equal(statusId.toString());
+      res = await request('GET', '/events?format=csv&template_refs=true', loggerJwt);
+      expect(res.payload).to.contain('event_template_id');
+      expect(res.payload).to.contain('event_option.cast_id.sequence');
+
+      // A full export restores as it was
+      const exported = JSON.parse((await request('GET', `/events/${id}?template_refs=true`, loggerJwt)).payload);
+      const stored = await db.collection(eventsTable).findOne({ _id: new ObjectId(id) });
+      await db.collection(eventsTable).deleteOne({ _id: stored._id });
+      expect((await request('POST', '/events', adminJwt, exported)).statusCode).to.equal(201);
+      expect(await db.collection(eventsTable).findOne({ _id: stored._id })).to.equal(stored);
+    });
+  });
+
+  describe('editing events', () => {
+    it('gives an ID only to an event that had none of its options yet', async () => {
+      // A client's first step, then its options
+      const res = await createEvent({ ts: inDive1 });
+      expect((await updateEvent(res.result.insertedId, { event_options: [{ event_option_name: 'Notes', event_option_value: 'a' }] })).statusCode).to.equal(204);
+      expect(await storedId(res.result.insertedId)).to.equal('J2-1-S001');
+
+      // Logged before the template had the sequence option
+      const { insertedId } = await db.collection(eventsTable).insertOne({ event_author: 'logger', ts: new Date(inDive1), event_value: 'SAMPLE', event_free_text: '', event_options: [{ event_option_name: 'notes', event_option_value: 'old' }] });
+      expect((await updateEvent(insertedId, { event_options: [{ event_option_name: 'Notes', event_option_value: 'edited' }] })).statusCode).to.equal(204);
+      expect(await storedId(insertedId)).to.be.null();
+
+      expect((await updateEvent(insertedId, { event_options: [{ event_option_name: 'Sample ID', event_option_value: 'J2-1-S050' }] })).statusCode).to.equal(204);
+      expect(await storedId(insertedId)).to.equal('J2-1-S050');
+    });
+  });
+
   describe('vessel demo', () => {
     it('numbers CTD casts with the demo sequence and CTD Cast template', async () => {
       await loadSeedBundle(db);
