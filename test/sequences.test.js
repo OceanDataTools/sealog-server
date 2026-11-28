@@ -692,37 +692,50 @@ describe('ID sequences', () => {
   });
 
   describe('vessel demo', () => {
-    it('numbers CTD casts with the demo sequence and CTD Cast template', async () => {
+    it('numbers CTD casts and tow-yos with the demo sequences and CTD templates', async () => {
       await loadSeedBundle(db);
 
       for (const sequence of DemoSequences) {
         expect((await request('POST', '/sequences', adminJwt, sequence)).statusCode).to.equal(201);
       }
 
-      const { id, ...ctdCast } = DemoVesselTemplates.find((template) => template.event_name === 'CTD Cast');
-      expect((await request('POST', '/event_templates', adminJwt, ctdCast)).statusCode).to.equal(201);
+      const addDemoTemplate = async (name) => {
 
-      const logCast = async (hour, process, action) => {
+        const { id, ...demoTemplate } = DemoVesselTemplates.find((template) => template.event_name === name);
+        expect((await request('POST', '/event_templates', adminJwt, demoTemplate)).statusCode).to.equal(201);
+      };
 
-        const options = [{ event_option_name: 'Process', event_option_value: process }, { event_option_name: 'Action', event_option_value: action }];
+      const castId = async (hour, options) => {
+
         const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: `2026-01-05T0${hour}:00:00.000Z`, event_options: options });
         expect(res.statusCode).to.equal(201);
         const event = await db.collection(eventsTable).findOne({ _id: new ObjectId(res.result.insertedId) });
         return event.event_options.find((option) => option.event_option_name === 'cast_id').event_option_value;
       };
 
-      expect(await logCast(1, 'Deployment', 'Start')).to.equal('NA123_CTD001_0105');
-      expect(await logCast(2, 'Profile', 'AtMaxDepth')).to.equal('NA123_CTD001_0105');
-      expect(await logCast(3, 'Recovery', 'OnBoard')).to.equal('NA123_CTD001_0105');
-      expect(await logCast(4, 'Deployment', 'Start')).to.equal('NA123_CTD002_0105');
+      // CTD Status takes a new ID on Start, from tow-yo when Cast Type is Tow-Yo
+      await addDemoTemplate('CTD Status');
+      const logStatus = (hour, action, type = 'Profile') => castId(hour, [{ event_option_name: 'Action', event_option_value: action }, { event_option_name: 'Cast Type', event_option_value: type }]);
 
-      // CTD Operation's Filename defaults to the current cast's ID
-      const { id: operationId, ...ctdOperation } = DemoVesselTemplates.find((template) => template.event_name === 'CTD Operation');
-      expect((await request('POST', '/event_templates', adminJwt, ctdOperation)).statusCode).to.equal(201);
-      const filename = ctdOperation.event_options.find((option) => option.event_option_name === 'Filename').event_option_default_value;
-      const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: '2026-01-05T05:00:00.000Z', event_options: [{ event_option_name: 'Filename', event_option_value: filename }] });
-      const event = await db.collection(eventsTable).findOne({ _id: new ObjectId(res.result.insertedId) });
-      expect(event.event_options).to.equal([{ event_option_name: 'filename', event_option_value: 'NA123_CTD002_0105.hex' }]);
+      expect(await logStatus(1, 'Start')).to.equal('NA123_CTD001_0105');
+      expect(await logStatus(2, 'End')).to.equal('NA123_CTD001_0105');
+      expect(await logStatus(3, 'Start', 'Tow-Yo')).to.equal('NA123_TOW-YO001_0105');
+      expect(await logStatus(4, 'Start')).to.equal('NA123_CTD002_0105');
+
+      // Bottle Fired's static Cast ID fills in the current ID of the picked sequence
+      await addDemoTemplate('Bottle Fired');
+      const cast = DemoVesselTemplates.find((template) => template.event_name === 'Bottle Fired').event_options.find((option) => option.event_option_name === 'Cast ID');
+      const logBottle = (hour, type, value) => castId(hour, [
+        { event_option_name: 'Process', event_option_value: 'Sample collection' },
+        { event_option_name: 'Action', event_option_value: 'Success' },
+        { event_option_name: 'Instrument', event_option_value: 'Niskin bottle' },
+        { event_option_name: 'Bottle #', event_option_value: '3' },
+        { event_option_name: 'Cast Type', event_option_value: type },
+        { event_option_name: 'Cast ID', event_option_value: value }
+      ]);
+
+      expect(await logBottle(5, 'Profile', cast.event_option_default_value)).to.equal('NA123_CTD002_0105');
+      expect(await logBottle(6, 'Tow-Yo', cast.event_option_static_values[0].value)).to.equal('NA123_TOW-YO001_0105');
     });
   });
 
