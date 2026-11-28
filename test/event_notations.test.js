@@ -168,6 +168,15 @@ describe('Vocabulary IDs on event options', () => {
     expect(await notations(id)).to.equal(['instrument=SDN:L22::TOOL0058', 'action=SDN:EL1::act7']);
   });
 
+  it('maps a static text value picked by condition to its term', async () => {
+    await db.collection(eventTemplatesTable).updateOne({ event_value: 'CTD' }, {
+      $set: { 'event_options.0.event_option_static_values': [{ term: 'TOOL0035', when: [{ event_option_name: 'Action', event_option_values: ['OnBottom'] }] }] }
+    });
+
+    const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Instrument', event_option_value: 'SBE 25' }, { event_option_name: 'Action', event_option_value: 'OnBottom' }] });
+    expect(await notations(res.result.insertedId)).to.equal(['instrument=SDN:L22::TOOL0035', 'action=SDN:EL1::act7']);
+  });
+
   it('skips values with no term, such as freeform text', async () => {
     const res = await createEvent({ event_value: 'CTD', event_options: [ctdOptions[0], { event_option_name: 'Action', event_option_value: 'Something else' }] });
 
