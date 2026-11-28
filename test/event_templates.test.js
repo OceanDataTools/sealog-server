@@ -481,6 +481,14 @@ describe('Event Templates API', () => {
       expect(template.event_options[0].event_option_default_value).to.equal('');
     });
 
+    it('ignores empty condition lists on options of other types', async () => {
+      const res = await createTemplate([option({ event_option_vocab: undefined, event_option_values: ['a', 'b'], event_option_sequences: [], event_option_sequence_new_when: [], event_option_static_values: [] })]);
+      expect(res.statusCode).to.equal(201);
+
+      const stored = await db.collection(eventTemplatesTable).findOne({ _id: new ObjectId(res.result.insertedId) });
+      expect(stored.event_options[0]).to.not.include(['event_option_sequences', 'event_option_sequence_new_when', 'event_option_static_values']);
+    });
+
     it('keeps a checkbox default whose label contains a comma', async () => {
       await db.collection(vocabularyTermsTable).insertMany([term('L22', 'TOOL0200', 'Niskin bottle, 10 L'), term('L22', 'TOOL0201', 'Niskin bottle')]);
       const res = await createTemplate([option({ event_option_name: 'Gear', event_option_type: 'checkboxes', event_option_default_value: 'Niskin bottle, 10 L, SBE 25 CTD, Gone', event_option_vocab: { collection: 'L22', terms: ['TOOL0200', 'TOOL0201', 'TOOL0035'] } })]);
