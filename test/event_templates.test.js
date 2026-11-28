@@ -481,6 +481,22 @@ describe('Event Templates API', () => {
       expect(template.event_options[0].event_option_default_value).to.equal('');
     });
 
+    it('ignores empty condition lists on options of other types', async () => {
+      const res = await createTemplate([option({ event_option_vocab: undefined, event_option_values: ['a', 'b'], event_option_sequences: [], event_option_sequence_new_when: [], event_option_static_values: [] })]);
+      expect(res.statusCode).to.equal(201);
+
+      const stored = await db.collection(eventTemplatesTable).findOne({ _id: new ObjectId(res.result.insertedId) });
+      expect(stored.event_options[0]).to.not.include(['event_option_sequences', 'event_option_sequence_new_when', 'event_option_static_values']);
+    });
+
+    it('keeps a checkbox default whose label contains a comma', async () => {
+      await db.collection(vocabularyTermsTable).insertMany([term('L22', 'TOOL0200', 'Niskin bottle, 10 L'), term('L22', 'TOOL0201', 'Niskin bottle')]);
+      const res = await createTemplate([option({ event_option_name: 'Gear', event_option_type: 'checkboxes', event_option_default_value: 'Niskin bottle, 10 L, SBE 25 CTD, Gone', event_option_vocab: { collection: 'L22', terms: ['TOOL0200', 'TOOL0201', 'TOOL0035'] } })]);
+      expect(res.statusCode).to.equal(201);
+
+      expect((await getTemplate(res.result.insertedId)).event_options[0].event_option_default_value).to.equal('Niskin bottle, 10 L, SBE 25 CTD');
+    });
+
     it('returns the notation of each value in the same order', async () => {
       const res = await createTemplate([
         option({ event_option_vocab: { collection: 'L22' } }),
@@ -552,6 +568,62 @@ describe('Event Templates API', () => {
         expect(res.statusCode).to.equal(400);
         expect(res.result.message).to.contain('exactly one');
       }
+    });
+
+    describe('static text picked by condition', () => {
+      const kind = option({ event_option_name: 'Kind', event_option_type: 'radio buttons', event_option_values: ['Profile', 'Tow-Yo'] });
+      const when = (value) => [{ event_option_name: 'Kind', event_option_values: [value] }];
+      const instrument = (fields) => option({ event_option_name: 'Instrument', event_option_type: 'static text', event_option_vocab: { collection: 'L22', terms: ['TOOL0058'] }, ...fields });
+
+      it('fills in the label and notation of each term picked by condition', async () => {
+        const res = await createTemplate([kind, instrument({ event_option_static_values: [{ term: 'TOOL0035', when: when('Tow-Yo') }, { term: 'TOOL0099', when: when('Profile') }] })]);
+        expect(res.statusCode).to.equal(201);
+
+        const stored = await db.collection(eventTemplatesTable).findOne({ _id: res.result.insertedId });
+        expect(stored.event_options[1].event_option_static_values[0]).to.equal({ term: 'TOOL0035', when: when('Tow-Yo') });
+
+        const template = await getTemplate(res.result.insertedId);
+        expect(template.event_options[1]).to.include({ event_option_default_value: 'SBE 911plus CTD', event_option_notations: ['SDN:L22::TOOL0058'] });
+        // A hidden term gives no value
+        expect(template.event_options[1].event_option_static_values).to.equal([
+          { term: 'TOOL0035', when: when('Tow-Yo'), value: 'SBE 25 CTD', notation: 'SDN:L22::TOOL0035' },
+          { term: 'TOOL0099', when: when('Profile'), value: '' }
+        ]);
+
+        // A template sent back as received is accepted, keeping only the terms
+        const { id, ...received } = template;
+        const update = await server.inject({ method: 'PATCH', url: `/sealog-server/api/v1/event_templates/${id}`, headers: { Authorization: 'Bearer ' + adminJwt }, payload: { event_options: received.event_options } });
+        expect(update.statusCode).to.equal(204);
+        expect((await db.collection(eventTemplatesTable).findOne({ _id: res.result.insertedId })).event_options[1].event_option_static_values[0]).to.equal({ term: 'TOOL0035', when: when('Tow-Yo') });
+      });
+
+      it('lets static text leave out its own term or value when it picks one by condition', async () => {
+        let res = await createTemplate([kind, instrument({ event_option_vocab: { collection: 'L22' }, event_option_static_values: [{ term: 'TOOL0035', when: when('Tow-Yo') }] })]);
+        expect(res.statusCode).to.equal(201);
+        expect((await getTemplate(res.result.insertedId)).event_options[1]).to.include({ event_option_default_value: '', event_option_notations: [] });
+
+        res = await createTemplate([kind, option({ event_option_name: 'Label', event_option_type: 'static text', event_option_static_values: [{ value: 'Yo-yo', term: 'x', when: when('Tow-Yo') }] })]);
+        expect(res.statusCode).to.equal(201);
+        expect((await db.collection(eventTemplatesTable).findOne({ _id: res.result.insertedId })).event_options[1].event_option_static_values).to.equal([{ value: 'Yo-yo', when: when('Tow-Yo') }]);
+      });
+
+      it('checks the values picked by condition', async () => {
+        const check = async (options, message) => {
+
+          const res = await createTemplate(options);
+          expect(res.statusCode).to.equal(400);
+          expect(res.result.message).to.contain(message);
+        };
+
+        await check([kind, instrument({ event_option_static_values: [{ term: 'NOPE', when: when('Tow-Yo') }] })], 'needs a term in vocabulary L22; NOPE isn\'t one');
+        await check([kind, instrument({ event_option_static_values: [{ value: 'x', when: when('Tow-Yo') }] })], 'needs a term in vocabulary L22');
+        await check([kind, option({ event_option_type: 'static text', event_option_name: 'Label', event_option_static_values: [{ value: '', when: when('Tow-Yo') }] })], 'needs a value');
+        await check([kind, instrument({ event_option_static_values: [{ term: 'TOOL0035', when: [{ event_option_name: 'Depth', event_option_values: ['x'] }] }] })],
+          'its condition for "TOOL0035" names "Depth", which isn\'t another option');
+        await check([kind, instrument({ event_option_static_values: [{ term: 'TOOL0035', when: [] }] })], 'must contain at least 1 items');
+        await check([kind, option({ event_option_static_values: [{ value: 'x', when: when('Tow-Yo') }] })], 'only static text options take event_option_static_values');
+        await check([kind, instrument({ event_option_vocab: { collection: 'L22' }, event_option_static_values: [] })], 'exactly one');
+      });
     });
 
     it('rejects a vocabulary on a text option', async () => {

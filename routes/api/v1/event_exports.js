@@ -5,7 +5,8 @@ const {
   addEventRecordIDs,
   flattenEventObjs,
   buildEventCSVHeaders,
-  buildEventsQuery
+  buildEventsQuery,
+  showTemplateRefs
 } = require('../../../lib/utils');
 
 const {
@@ -19,7 +20,9 @@ const {
   cruisesTable
 } = require('../../../config/db_constants');
 
-const _renameAndClearFields = (doc) => {
+// templateRefs: include the template and sequence references (see
+// showTemplateRefs)
+const _renameAndClearFields = (doc, templateRefs = false) => {
 
   //rename id
   doc.id = doc._id;
@@ -33,7 +36,7 @@ const _renameAndClearFields = (doc) => {
     });
   }
 
-  return doc;
+  return showTemplateRefs(doc, templateRefs);
 };
 
 const {
@@ -140,7 +143,7 @@ exports.plugin = {
 
           }
 
-          results.forEach(_renameAndClearFields);
+          results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
           if (request.query.add_record_ids) {
             results = await addEventRecordIDs(request, results);
@@ -281,7 +284,7 @@ exports.plugin = {
             });
           }
 
-          results.forEach(_renameAndClearFields);
+          results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
           if (request.query.add_record_ids) {
             results = await addEventRecordIDs(request, results);
@@ -379,7 +382,7 @@ exports.plugin = {
             const results = await db.collection(eventsTable).aggregate(aggregate, { allowDiskUse: true }).skip(offset).toArray();
 
             if (results.length > 0) {
-              results.forEach(_renameAndClearFields);
+              results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
               return h.response(results).code(200);
             }
 
@@ -418,7 +421,7 @@ exports.plugin = {
             let results = await db.collection(eventsTable).aggregate(aggregate, { allowDiskUse: true }).skip(offset).toArray();
 
             if (results.length > 0) {
-              results.forEach(_renameAndClearFields);
+              results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
               if (request.query.add_record_ids) {
                 results = await addEventRecordIDs(request, results);
@@ -497,7 +500,7 @@ exports.plugin = {
             return Boom.notFound('No records found');
           }
 
-          results.forEach(_renameAndClearFields);
+          results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
 
           if (request.query.add_record_ids) {
             results = await addEventRecordIDs(request, results);

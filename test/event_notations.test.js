@@ -168,6 +168,15 @@ describe('Vocabulary IDs on event options', () => {
     expect(await notations(id)).to.equal(['instrument=SDN:L22::TOOL0058', 'action=SDN:EL1::act7']);
   });
 
+  it('maps a static text value picked by condition to its term', async () => {
+    await db.collection(eventTemplatesTable).updateOne({ event_value: 'CTD' }, {
+      $set: { 'event_options.0.event_option_static_values': [{ term: 'TOOL0035', when: [{ event_option_name: 'Action', event_option_values: ['OnBottom'] }] }] }
+    });
+
+    const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Instrument', event_option_value: 'SBE 25' }, { event_option_name: 'Action', event_option_value: 'OnBottom' }] });
+    expect(await notations(res.result.insertedId)).to.equal(['instrument=SDN:L22::TOOL0035', 'action=SDN:EL1::act7']);
+  });
+
   it('skips values with no term, such as freeform text', async () => {
     const res = await createEvent({ event_value: 'CTD', event_options: [ctdOptions[0], { event_option_name: 'Action', event_option_value: 'Something else' }] });
 
@@ -199,6 +208,29 @@ describe('Vocabulary IDs on event options', () => {
     const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Instrument', event_option_value: 'SBE 911plus' }] });
 
     expect(await notations(res.result.insertedId)).to.equal([]);
+  });
+
+  it('maps ticked checkbox values whose labels contain a semicolon', async () => {
+    await db.collection(vocabularyTermsTable).insertOne(term('L05', '999', 'N200 - Kemp et al. (1929); Marr (1938)'));
+    await db.collection(eventTemplatesTable).updateOne({ event_value: 'CTD' }, { $set: { 'event_options.2.event_option_vocab.terms': ['30', '379', '999'] } });
+
+    const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Gear Used', event_option_value: 'N200 - Kemp et al. (1929); Marr (1938);Rosette' }] });
+
+    expect(await notations(res.result.insertedId)).to.equal(['gear_used=SDN:L05::30;SDN:L05::999']);
+  });
+
+  it('maps by the template the event names when templates with the same event_value disagree', async () => {
+    const other = JSON.parse(JSON.stringify(ctdTemplate));
+    other.event_name = 'CTD (other ship)';
+    other.event_options[0].event_option_vocab = { collection: 'L05', terms: ['SBE'] };
+    await db.collection(vocabularyTermsTable).insertOne(term('L05', 'SBE', 'SBE 911plus'));
+    const { insertedId: otherId } = await db.collection(eventTemplatesTable).insertOne(other);
+
+    // Even with an option the template doesn't have
+    const options = [{ event_option_name: 'Instrument', event_option_value: 'SBE 911plus' }, { event_option_name: 'Depth', event_option_value: '100' }];
+    const res = await createEvent({ event_value: 'CTD', event_options: options, event_template_id: otherId.toString() });
+
+    expect(await notations(res.result.insertedId)).to.equal(['instrument=SDN:L05::SBE']);
   });
 
   it('maps the IDs when templates with the same event_value agree', async () => {

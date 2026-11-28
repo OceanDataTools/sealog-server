@@ -1,0 +1,30 @@
+[
+  {
+    "name": "ctd_cast",
+    "format": "{cruise_id}_CTD{n:03}_{mm}{dd}",
+    "scope": "cruise",
+    "start": 1,
+    "description": "CTD cast IDs, numbered per cruise"
+  },
+  {
+    "name": "tow-yo",
+    "format": "{cruise_id}_TOW-YO{n:03}_{mm}{dd}",
+    "scope": "cruise",
+    "start": 1,
+    "description": ""
+  },
+  {
+    "name": "auv_dive",
+    "format": "{cruise_id}_AUV{n:04}",
+    "scope": "global",
+    "start": 259,
+    "description": ""
+  },
+  {
+    "name": "xbt_cast",
+    "format": "{cruise_id}_XBT{n:03}_{mm}{dd}",
+    "scope": "cruise",
+    "start": 1,
+    "description": ""
+  }
+]

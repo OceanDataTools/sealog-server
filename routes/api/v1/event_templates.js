@@ -14,7 +14,7 @@ const {
   eventTemplateUpdatePayload
 } = require('../../../lib/validations');
 
-const { expandTemplates, prepareOptions } = require('../../../lib/template_vocab');
+const { expandTemplates, prepareOptions, prepareStaticValues } = require('../../../lib/template_vocab');
 const { prepareSequenceOptions } = require('../../../lib/sequences');
 
 const _renameAndClearFields = (doc, admin = false) => {
@@ -183,7 +183,8 @@ exports.plugin = {
         }
 
         try {
-          const error = await prepareOptions(db, event_template.event_options) || await prepareSequenceOptions(db, event_template.event_options);
+          const error = await prepareOptions(db, event_template.event_options) || await prepareSequenceOptions(db, event_template.event_options) ||
+            await prepareStaticValues(db, event_template.event_options);
           if (error) {
             return Boom.badRequest(error);
           }
@@ -254,7 +255,18 @@ exports.plugin = {
           <p>A <strong>sequence</strong> option takes an ID from a sequence (<strong>event_option_sequence</strong>: \
           its name), filled in when events are saved. With <strong>event_option_sequence_new_when</strong> \
           (conditions, all of which must match: <strong>{ event_option_name, event_option_values }</strong>), it takes \
-          a new ID only when the event meets them, and otherwise reuses the current one.</p>',
+          a new ID only when the event meets them, and otherwise reuses the current one. With \
+          <strong>event_option_sequences</strong> (<strong>[{ sequence, when: [conditions] }]</strong>), it takes its ID \
+          from the first sequence whose conditions the event meets, else from <strong>event_option_sequence</strong> \
+          (optional then); when none applies, the event gets no ID for it.</p>\
+          <p>A <strong>static text</strong> option can pick its value by condition: <strong>event_option_static_values</strong> \
+          (<strong>[{ value, when: [conditions] }]</strong>, or <strong>{ term, when }</strong> with a vocabulary) is checked \
+          in order, and clients show the first whose conditions the event meets, else the option\'s own value or term \
+          (optional then). Reads fill in each term\'s <strong>value</strong> and <strong>notation</strong>.</p>\
+          <p>A text option\'s default and a static text option\'s values can hold placeholders, filled in when \
+          events are saved: <strong>{seq:name}</strong> (the event\'s own ID on that sequence, else its current ID), \
+          <strong>{cruise_id}</strong>, <strong>{lowering_id}</strong> and the event\'s date as <strong>{yyyy} {yy} {mm} \
+          {dd} {doy}</strong> (UTC). An option with a placeholder that has no value is left out of the event.</p>',
         tags: ['event_templates','api']
       }
     });
@@ -278,7 +290,8 @@ exports.plugin = {
 
         if (request.payload.event_options) {
           try {
-            const error = await prepareOptions(db, request.payload.event_options) || await prepareSequenceOptions(db, request.payload.event_options);
+            const error = await prepareOptions(db, request.payload.event_options) || await prepareSequenceOptions(db, request.payload.event_options) ||
+              await prepareStaticValues(db, request.payload.event_options);
             if (error) {
               return Boom.badRequest(error);
             }

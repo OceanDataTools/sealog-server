@@ -17,6 +17,7 @@ const {
 } = require('../../../lib/validations');
 
 const { ensureCollectionIndexes } = require('../../../lib/db_indexes');
+const { sequenceErrorResponse } = require('../../../lib/utils');
 
 const {
   findSequence,
@@ -31,16 +32,6 @@ const {
 
 // Names the routes below use as path segments
 const RESERVED_NAMES = ['export', 'import'];
-
-const sequenceError = (err) => {
-
-  if (['BAD_FORMAT', 'NO_SCOPE', 'NO_CURRENT'].includes(err.code)) {
-    return Boom.badRequest(err.message);
-  }
-
-  console.log(err);
-  return Boom.serverUnavailable('database error');
-};
 
 // A Boom error for a definition that can't be saved, or null
 const checkDefinition = (definition) => {
@@ -101,7 +92,7 @@ exports.plugin = {
           return await request.mongo.db.collection(sequencesTable).find({}, { projection: { _id: 0 } }).sort({ name: 1 }).toArray();
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
       },
       config: {
@@ -132,7 +123,7 @@ exports.plugin = {
           return await request.mongo.db.collection(sequencesTable).find({}, { projection: { _id: 0 } }).sort({ name: 1 }).toArray();
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
       },
       config: {
@@ -188,7 +179,7 @@ exports.plugin = {
           }
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
 
         return report;
@@ -226,7 +217,7 @@ exports.plugin = {
           return sequence || Boom.notFound(`No sequence named ${request.params.name}`);
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
       },
       config: {
@@ -267,7 +258,7 @@ exports.plugin = {
             return Boom.conflict(`A sequence named ${request.payload.name} already exists`);
           }
 
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
 
         server.publish('/ws/status/updateSequences', { name: request.payload.name });
@@ -330,7 +321,7 @@ exports.plugin = {
           await db.collection(sequencesTable).updateOne({ name }, { $set: request.payload });
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
 
         server.publish('/ws/status/updateSequences', { name });
@@ -381,7 +372,7 @@ exports.plugin = {
           await db.collection(sequenceCountersTable).deleteMany({ sequence: name });
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
 
         server.publish('/ws/status/updateSequences', { name, deleted: true });
@@ -425,7 +416,7 @@ exports.plugin = {
           return counters.map(({ scope_key, last }) => ({ scope_key, last, next: last + 1 }));
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
       },
       config: {
@@ -472,7 +463,7 @@ exports.plugin = {
           await db.collection(sequenceCountersTable).updateOne({ sequence: name, scope_key }, { $set: { last: next - 1 } }, { upsert: true });
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
 
         server.publish('/ws/status/updateSequences', { name });
@@ -517,7 +508,7 @@ exports.plugin = {
           return await previewId(db, sequence, request.query.ts || new Date());
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
       },
       config: {
@@ -562,7 +553,7 @@ exports.plugin = {
           return await previewCurrentId(db, sequence, request.query.ts || new Date());
         }
         catch (err) {
-          return sequenceError(err);
+          return sequenceErrorResponse(err);
         }
       },
       config: {

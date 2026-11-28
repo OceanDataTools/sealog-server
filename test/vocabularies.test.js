@@ -17,6 +17,9 @@ const {
   vocabulariesTable,
   vocabularyTermsTable
 } = require('../lib/vocabularies');
+const { prepareOptions } = require('../lib/template_vocab');
+const DemoVesselTemplates = require('../demo/FKt230303_eventTemplates.json');
+const DemoVesselEvents = require('../demo/FKt230303_eventOnlyExport.json');
 
 // An NVS collection as JSON-LD (nvs profile), as returned by vocab.nerc.ac.uk
 const nvsDoc = (version, terms) => ({
@@ -610,13 +613,20 @@ describe('Vocabularies API', () => {
         event_value: 'CTD',
         event_options: [
           { event_option_name: 'Instrument', event_option_type: 'dropdown', event_option_values: [], event_option_vocab: { collection: 'SKQEQ', terms: ['CTD1', 'CTD2'] } },
-          { event_option_name: 'Backup', event_option_type: 'dropdown', event_option_values: [], event_option_vocab: { collection: 'SKQEQ' } }
+          { event_option_name: 'Backup', event_option_type: 'dropdown', event_option_values: [], event_option_vocab: { collection: 'SKQEQ' } },
+          {
+            event_option_name: 'Label', event_option_type: 'static text', event_option_values: [], event_option_vocab: { collection: 'SKQEQ', terms: ['CTD2'] },
+            event_option_static_values: [{ term: 'CTD1', when: [{ event_option_name: 'Instrument', event_option_values: ['CTD 2'] }] }]
+          }
         ]
       });
 
       const res = await request('DELETE', '/vocabularies/SKQEQ/terms/CTD1', templateManagerJwt);
 
-      expect(res.result.affected_templates).to.equal([{ template_id: insertedId.toString(), event_name: 'CTD cast', event_option_name: 'Instrument' }]);
+      expect(res.result.affected_templates).to.equal([
+        { template_id: insertedId.toString(), event_name: 'CTD cast', event_option_name: 'Instrument' },
+        { template_id: insertedId.toString(), event_name: 'CTD cast', event_option_name: 'Label' }
+      ]);
     });
 
     it('refuses term edits on downloaded vocabularies', async () => {
@@ -898,6 +908,32 @@ describe('Vocabularies API', () => {
 
       const ctd = await db.collection(vocabularyTermsTable).findOne({ collection: 'L22', id: 'TOOL0058' });
       expect(ctd.broader.some((notation) => notation.startsWith('SDN:L05::'))).to.be.true();
+    });
+
+    it('has every term the vessel demo templates use', async () => {
+      await loadSeedBundle(db);
+
+      const templates = DemoVesselTemplates.filter((template) => template.event_options.some((option) => option.event_option_vocab));
+      expect(templates.length).to.be.above(0);
+
+      for (const template of templates) {
+        expect(await prepareOptions(db, structuredClone(template.event_options)), template.event_name).to.be.null();
+      }
+    });
+
+    it('has every term the vessel demo events record, with its label', async () => {
+      await loadSeedBundle(db);
+
+      const options = DemoVesselEvents.flatMap((event) => event.event_options || []).filter((option) => option.event_option_notation);
+      expect(options.length).to.be.above(0);
+
+      for (const option of options) {
+        // Checkbox values and their notations are joined with ';'
+        const notations = option.event_option_notation.split(';');
+        const terms = await db.collection(vocabularyTermsTable).find({ notation: { $in: notations } }).toArray();
+        const labels = notations.map((notation) => (terms.find((term) => term.notation === notation) || {}).prefLabel);
+        expect(labels.join(';'), option.event_option_notation).to.equal(option.event_option_value);
+      }
     });
 
     it('is loaded on start while the vocabularies collection is empty', async () => {
