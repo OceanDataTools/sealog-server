@@ -17,6 +17,7 @@ const {
 
 const { checkSentNotations, prepareOptionNotations } = require('../../../lib/event_notations');
 const { assignSequenceIds } = require('../../../lib/sequences');
+const { expandEventTemplates } = require('../../../lib/template_vocab');
 
 // allowFutureEvents is read at request time (not destructured) so it can be toggled in tests
 const ServerSettings = require('../../../config/server_settings');
@@ -902,7 +903,8 @@ exports.plugin = {
           // Only when options are sent: a client creating the event before
           // sending its options shouldn't take a number
           try {
-            const templates = await eventTemplates(db, event.event_value, event.event_template_id);
+            // With their vocabularies' values, to split checkbox values
+            const templates = await expandEventTemplates(db, await eventTemplates(db, event.event_value, event.event_template_id));
             await prepareOptionNotations(db, event.event_options, null, templates);
             await assignSequenceIds(db, event.ts, event.event_options, null, event._id, templates);
           }
@@ -1068,14 +1070,16 @@ exports.plugin = {
           }
 
           try {
-            const templates = await eventTemplates(db, event.event_value || previousEvent.event_value, event.event_template_id || previousEvent.event_template_id);
+            const templates = await expandEventTemplates(db, await eventTemplates(db, event.event_value || previousEvent.event_value, event.event_template_id || previousEvent.event_template_id));
+            // An event can be stored without options (e.g. imported)
+            const previousOptions = previousEvent.event_options || [];
 
             // The options sent replace the stored ones; keep the notations of
             // unchanged values the client didn't send and map the rest
-            await prepareOptionNotations(db, event.event_options, previousEvent.event_options, templates);
+            await prepareOptionNotations(db, event.event_options, previousOptions, templates);
 
             // Sequence options keep their stored IDs, including when ts changes
-            await assignSequenceIds(db, event.ts ? new Date(event.ts) : previousEvent.ts, event.event_options, previousEvent.event_options, previousEvent._id, templates);
+            await assignSequenceIds(db, event.ts ? new Date(event.ts) : previousEvent.ts, event.event_options, previousOptions, previousEvent._id, templates);
           }
           catch (err) {
             return sequenceErrorResponse(err);

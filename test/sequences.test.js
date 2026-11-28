@@ -432,6 +432,19 @@ describe('ID sequences', () => {
       expect(await castOf(await log(3, net))).to.equal('NA123-C002');
     });
 
+    it('splits values against the option\'s own values, not only the condition\'s', async () => {
+      await db.collection(eventTemplatesTable).deleteMany({});
+      const net = 'N200 - Kemp et al. (1929); Marr (1938)';
+      const template = ctdTemplate('CTD', 'CTD', [{ event_option_name: 'Gear', event_option_values: ['Marr (1938)'] }]);
+      template.event_options.push(pick('Gear', 'checkboxes', [net, 'Marr (1938)']));
+      await request('POST', '/event_templates', adminJwt, template);
+
+      const log = (hour, gear) => request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: at(hour), event_options: [{ event_option_name: 'Gear', event_option_value: gear }] });
+      expect(await castOf(await log(1, 'Marr (1938)'))).to.equal('NA123-C001');
+      // Only the longer label is ticked: no new cast
+      expect(await castOf(await log(2, net))).to.equal('NA123-C001');
+    });
+
     it('keeps an event\'s ID through edits', async () => {
       await logCtd(1, 'deployment', 'start');
       const bottle = (await logCtd(2, 'deployment', 'bottle')).result.insertedId;
@@ -511,7 +524,8 @@ describe('ID sequences', () => {
     it('takes the current ID in a template without the sequence, with text either side', async () => {
       await log('CTD', 1, [action('start')]);
       expect(await log('CTD_FILE', 2, [filename('{seq:ctd_cast}.hex')])).to.include({ filename: 'NA123-C001.hex' });
-      expect(await log('CTD_FILE', 3, [filename('raw/{seq:ctd_cast}_{seq:ctd_cast}.hex')])).to.include({ filename: 'raw/NA123-C001_NA123-C001.hex' });
+      expect((await request('POST', '/event_templates', adminJwt, castTemplate('CTD_RAW', [text('Filename', 'raw/{seq:ctd_cast}_{seq:ctd_cast}.hex')]))).statusCode).to.equal(201);
+      expect(await log('CTD_RAW', 3, [filename('raw/{seq:ctd_cast}_{seq:ctd_cast}.hex')])).to.include({ filename: 'raw/NA123-C001_NA123-C001.hex' });
 
       // The text-only template's events aren't IDs of the sequence
       expect(await log('CTD', 4, [action('bottle')])).to.include({ cast_id: 'NA123-C001' });
@@ -574,16 +588,28 @@ describe('ID sequences', () => {
     it('fills in the cruise and the event\'s date', async () => {
       expect((await request('POST', '/event_templates', adminJwt, castTemplate('XBT', [text('Filename', '{cruise_id}_XBT_{yyyy}{mm}{dd}.edf')]))).statusCode).to.equal(201);
       expect(await log('XBT', 1, [filename('{cruise_id}_XBT_{yyyy}{mm}{dd}.edf')])).to.include({ filename: 'NA123_XBT_20260105.edf' });
-      expect(await log('XBT', 2, [filename('{yy}-{doy}/{seq:ctd_cast}')])).to.equal({});
+      expect((await request('POST', '/event_templates', adminJwt, castTemplate('XBT_DOY', [text('Filename', '{yy}-{doy}/{seq:ctd_cast}')]))).statusCode).to.equal(201);
+      expect(await log('XBT_DOY', 2, [filename('{yy}-{doy}/{seq:ctd_cast}')])).to.equal({});
       await log('CTD', 3, [action('start')]);
-      expect(await log('XBT', 4, [filename('{yy}-{doy}/{seq:ctd_cast}')])).to.include({ filename: '26-005/NA123-C001' });
+      expect(await log('XBT_DOY', 4, [filename('{yy}-{doy}/{seq:ctd_cast}')])).to.include({ filename: '26-005/NA123-C001' });
 
       // Back-dated or outside a cruise: the event's own time
-      const res = await request('POST', '/events', loggerJwt, { event_value: 'XBT', ts: '2025-12-31T23:00:00.000Z', event_options: [filename('{yyyy}{mm}{dd}.edf'), { event_option_name: 'Note', event_option_value: 'x' }] });
+      expect((await request('POST', '/event_templates', adminJwt, castTemplate('XBT_DATE', [text('Filename', '{yyyy}{mm}{dd}.edf'), text('Note')]))).statusCode).to.equal(201);
+      const res = await request('POST', '/events', loggerJwt, { event_value: 'XBT_DATE', ts: '2025-12-31T23:00:00.000Z', event_options: [filename('{yyyy}{mm}{dd}.edf'), { event_option_name: 'Note', event_option_value: 'x' }] });
       const event = await db.collection(eventsTable).findOne({ _id: new ObjectId(res.result.insertedId) });
       expect(event.event_options.find((option) => option.event_option_name === 'filename').event_option_value).to.equal('20251231.edf');
-      const noCruise = await request('POST', '/events', loggerJwt, { event_value: 'XBT', ts: '2025-12-31T23:00:00.000Z', event_options: [filename('{cruise_id}.edf')] });
+      const noCruise = await request('POST', '/events', loggerJwt, { event_value: 'XBT', ts: '2025-12-31T23:00:00.000Z', event_options: [filename('{cruise_id}_XBT_{yyyy}{mm}{dd}.edf')] });
       expect((await db.collection(eventsTable).findOne({ _id: new ObjectId(noCruise.result.insertedId) })).event_options).to.equal([]);
+    });
+
+    it('keeps typed text with braces as typed', async () => {
+      // Note has no default; Filename's default isn't what's sent
+      const note = { event_option_name: 'Note', event_option_value: 'transect {cruise_id} on {dd}' };
+      expect(await log('CTD_FILE', 1, [filename('{seq:ctd_cast}_v2.hex'), note])).to.equal({ filename: '{seq:ctd_cast}_v2.hex', note: 'transect {cruise_id} on {dd}' });
+
+      // Outside a cruise too: kept, not left out
+      const res = await request('POST', '/events', loggerJwt, { event_value: 'CTD_FILE', ts: '2025-12-31T23:00:00.000Z', event_options: [note] });
+      expect((await db.collection(eventsTable).findOne({ _id: new ObjectId(res.result.insertedId) })).event_options).to.equal([{ event_option_name: 'note', event_option_value: 'transect {cruise_id} on {dd}' }]);
     });
 
     it('refuses to delete a sequence a text default refers to', async () => {
@@ -827,6 +853,25 @@ describe('ID sequences', () => {
 
       expect((await updateEvent(insertedId, { event_options: [{ event_option_name: 'Sample ID', event_option_value: 'J2-1-S050' }] })).statusCode).to.equal(204);
       expect(await storedId(insertedId)).to.equal('J2-1-S050');
+    });
+
+    it('gives an ID to an option an edit brings into view', async () => {
+      await db.collection(eventTemplatesTable).deleteMany({});
+      const kind = { event_option_name: 'Kind', event_option_type: 'dropdown', event_option_values: ['rock', 'water'], event_option_allow_freeform: false, event_option_required: false };
+      const sampled = template();
+      sampled.event_options = [kind, { ...sampled.event_options[0], event_option_visibility: { show_hide: 'show if', event_option_name: 'Kind', event_option_values: ['water'] } }];
+      expect((await request('POST', '/event_templates', adminJwt, sampled)).statusCode).to.equal(201);
+
+      const id = await logSample(inDive1, [{ event_option_name: 'Kind', event_option_value: 'rock' }]);
+      expect(await storedId(id)).to.be.null();
+      expect((await updateEvent(id, { event_options: [{ event_option_name: 'Kind', event_option_value: 'water' }] })).statusCode).to.equal(204);
+      expect(await storedId(id)).to.equal('J2-1-S001');
+    });
+
+    it('edits an event stored without options', async () => {
+      const { insertedId } = await db.collection(eventsTable).insertOne({ event_author: 'logger', ts: new Date(inDive1), event_value: 'SAMPLE', event_free_text: '' });
+      expect((await updateEvent(insertedId, { event_options: [{ event_option_name: 'Notes', event_option_value: 'a' }] })).statusCode).to.equal(204);
+      expect(await storedId(insertedId)).to.equal('J2-1-S001');
     });
   });
 
