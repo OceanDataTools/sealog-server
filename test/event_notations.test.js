@@ -210,6 +210,15 @@ describe('Vocabulary IDs on event options', () => {
     expect(await notations(res.result.insertedId)).to.equal([]);
   });
 
+  it('maps ticked checkbox values whose labels contain a semicolon', async () => {
+    await db.collection(vocabularyTermsTable).insertOne(term('L05', '999', 'N200 - Kemp et al. (1929); Marr (1938)'));
+    await db.collection(eventTemplatesTable).updateOne({ event_value: 'CTD' }, { $set: { 'event_options.2.event_option_vocab.terms': ['30', '379', '999'] } });
+
+    const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Gear Used', event_option_value: 'N200 - Kemp et al. (1929); Marr (1938);Rosette' }] });
+
+    expect(await notations(res.result.insertedId)).to.equal(['gear_used=SDN:L05::30;SDN:L05::999']);
+  });
+
   it('maps by the template the event names when templates with the same event_value disagree', async () => {
     const other = JSON.parse(JSON.stringify(ctdTemplate));
     other.event_name = 'CTD (other ship)';

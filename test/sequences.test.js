@@ -419,6 +419,19 @@ describe('ID sequences', () => {
       expect(await castOf(await log(3, 'rosette'))).to.equal('NA123-C002');
     });
 
+    it('matches conditions on values that contain a semicolon', async () => {
+      await db.collection(eventTemplatesTable).deleteMany({});
+      const net = 'N200 - Kemp et al. (1929); Marr (1938)';
+      const template = ctdTemplate('CTD', 'CTD', [{ event_option_name: 'Gear', event_option_values: [net] }]);
+      template.event_options.push(pick('Gear', 'checkboxes', [net, 'altimeter']));
+      await request('POST', '/event_templates', adminJwt, template);
+
+      const log = (hour, gear) => request('POST', '/events', loggerJwt, { event_value: 'CTD', ts: at(hour), event_options: [{ event_option_name: 'Gear', event_option_value: gear }] });
+      expect(await castOf(await log(1, `altimeter;${net}`))).to.equal('NA123-C001');
+      expect(await castOf(await log(2, 'altimeter'))).to.equal('NA123-C001');
+      expect(await castOf(await log(3, net))).to.equal('NA123-C002');
+    });
+
     it('keeps an event\'s ID through edits', async () => {
       await logCtd(1, 'deployment', 'start');
       const bottle = (await logCtd(2, 'deployment', 'bottle')).result.insertedId;
