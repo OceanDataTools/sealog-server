@@ -117,7 +117,7 @@ The JWT string (`token`) remains constant for a user as long as the roles for th
 
 The sealog server publishes updates to eventlog as a stream that can be subscribed to via websockets.  Because the server implements the pub/sub functionality using the [hapines websocket framework](https://github.com/hapijs/nes) there is some overhead that must be supported when trying to connect via the vanilla websockets libraries.
 
-Please take a look at [this python script](https://github.com/oceandatatools/sealog-server/blob/master/misc/websockets_test.py) for a quick-n-dirty example of how to connect to the eventlog stream from a python(v3.6+) script.
+Please take a look at [this python script](https://github.com/oceandatatools/sealog-server/blob/master/misc/websockets_test.py) for a quick-n-dirty example of how to connect to the eventlog stream from a Python 3.11+ script.
 
 ## Want to Contribute?
 My intention with sealog-server was to create a production quality event logging framework for any one to use... but I don't need to do this alone.  Any and all help is appreciated.  This include helping with the server code, fleshing out the documentation, creating some code examples, identifying bugs and making logical feature requests.  Please contact me at oceandatarat at gmail dot com if you want in on the action.
