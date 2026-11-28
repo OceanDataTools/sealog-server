@@ -9,27 +9,14 @@ const {
   flattenEventObjs,
   buildEventCSVHeaders,
   buildEventsQuery,
-  findEventTemplate,
+  eventTemplates,
+  optionKey,
+  sequenceErrorResponse,
   showTemplateRefs
 } = require('../../../lib/utils');
 
 const { checkSentNotations, prepareOptionNotations } = require('../../../lib/event_notations');
 const { assignSequenceIds } = require('../../../lib/sequences');
-
-// A Boom error for a sequence ID that couldn't be assigned
-const sequenceIdError = (err) => {
-
-  if (['NO_SCOPE', 'NO_SEQUENCE', 'CONFLICT', 'EXHAUSTED', 'NO_CURRENT'].includes(err.code)) {
-    return Boom.badRequest(err.message);
-  }
-
-  if (err.code === 'DUPLICATE') {
-    return Boom.conflict(err.message);
-  }
-
-  console.log(err);
-  return Boom.serverUnavailable('database error');
-};
 
 // allowFutureEvents is read at request time (not destructured) so it can be toggled in tests
 const ServerSettings = require('../../../config/server_settings');
@@ -893,16 +880,8 @@ exports.plugin = {
           event.ts = new Date();
         }
 
-        let template = null;
         if (event.event_template_id) {
           event.event_template_id = new ObjectID(event.event_template_id);
-          try {
-            template = await findEventTemplate(db, event.event_template_id);
-          }
-          catch (err) {
-            console.log(err);
-            return Boom.serverUnavailable('database error');
-          }
         }
 
         if (!event.event_options) {
@@ -911,7 +890,7 @@ exports.plugin = {
         else {
           event.event_options = event.event_options.map((event_option) => {
 
-            event_option.event_option_name = event_option.event_option_name.toLowerCase().replace(/\s+/g, '_');
+            event_option.event_option_name = optionKey(event_option.event_option_name);
             return event_option;
           });
 
@@ -920,15 +899,15 @@ exports.plugin = {
             return Boom.badRequest(notationError);
           }
 
-          await prepareOptionNotations(db, event.event_value, event.event_options, null, template);
-
           // Only when options are sent: a client creating the event before
           // sending its options shouldn't take a number
           try {
-            await assignSequenceIds(db, event.event_value, event.ts, event.event_options, null, event._id, template);
+            const templates = await eventTemplates(db, event.event_value, event.event_template_id);
+            await prepareOptionNotations(db, event.event_options, null, templates);
+            await assignSequenceIds(db, event.ts, event.event_options, null, event._id, templates);
           }
           catch (err) {
-            return sequenceIdError(err);
+            return sequenceErrorResponse(err);
           }
         }
 
@@ -1060,18 +1039,9 @@ exports.plugin = {
         }
 
         if (event.event_options) {
-          let template;
-          try {
-            template = await findEventTemplate(db, event.event_template_id || previousEvent.event_template_id);
-          }
-          catch (err) {
-            console.log(err);
-            return Boom.serverUnavailable('database error');
-          }
-
           const temp_event_options = event.event_options.map((event_option) => {
 
-            event_option.event_option_name = event_option.event_option_name.toLowerCase().replace(/\s+/g, '_');
+            event_option.event_option_name = optionKey(event_option.event_option_name);
             return event_option;
           });
 
@@ -1097,16 +1067,18 @@ exports.plugin = {
             return Boom.badRequest(notationError);
           }
 
-          // The options sent replace the stored ones; keep the notations of
-          // unchanged values the client didn't send and map the rest
-          await prepareOptionNotations(db, event.event_value || previousEvent.event_value, event.event_options, previousEvent.event_options, template);
-
-          // Sequence options keep their stored IDs, including when ts changes
           try {
-            await assignSequenceIds(db, event.event_value || previousEvent.event_value, event.ts ? new Date(event.ts) : previousEvent.ts, event.event_options, previousEvent.event_options, previousEvent._id, template);
+            const templates = await eventTemplates(db, event.event_value || previousEvent.event_value, event.event_template_id || previousEvent.event_template_id);
+
+            // The options sent replace the stored ones; keep the notations of
+            // unchanged values the client didn't send and map the rest
+            await prepareOptionNotations(db, event.event_options, previousEvent.event_options, templates);
+
+            // Sequence options keep their stored IDs, including when ts changes
+            await assignSequenceIds(db, event.ts ? new Date(event.ts) : previousEvent.ts, event.event_options, previousEvent.event_options, previousEvent._id, templates);
           }
           catch (err) {
-            return sequenceIdError(err);
+            return sequenceErrorResponse(err);
           }
         }
 
