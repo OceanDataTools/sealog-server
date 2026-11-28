@@ -613,13 +613,20 @@ describe('Vocabularies API', () => {
         event_value: 'CTD',
         event_options: [
           { event_option_name: 'Instrument', event_option_type: 'dropdown', event_option_values: [], event_option_vocab: { collection: 'SKQEQ', terms: ['CTD1', 'CTD2'] } },
-          { event_option_name: 'Backup', event_option_type: 'dropdown', event_option_values: [], event_option_vocab: { collection: 'SKQEQ' } }
+          { event_option_name: 'Backup', event_option_type: 'dropdown', event_option_values: [], event_option_vocab: { collection: 'SKQEQ' } },
+          {
+            event_option_name: 'Label', event_option_type: 'static text', event_option_values: [], event_option_vocab: { collection: 'SKQEQ', terms: ['CTD2'] },
+            event_option_static_values: [{ term: 'CTD1', when: [{ event_option_name: 'Instrument', event_option_values: ['CTD 2'] }] }]
+          }
         ]
       });
 
       const res = await request('DELETE', '/vocabularies/SKQEQ/terms/CTD1', templateManagerJwt);
 
-      expect(res.result.affected_templates).to.equal([{ template_id: insertedId.toString(), event_name: 'CTD cast', event_option_name: 'Instrument' }]);
+      expect(res.result.affected_templates).to.equal([
+        { template_id: insertedId.toString(), event_name: 'CTD cast', event_option_name: 'Instrument' },
+        { template_id: insertedId.toString(), event_name: 'CTD cast', event_option_name: 'Label' }
+      ]);
     });
 
     it('refuses term edits on downloaded vocabularies', async () => {
