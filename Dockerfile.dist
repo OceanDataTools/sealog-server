@@ -25,6 +25,7 @@ EXPOSE 8000
 
 # Command to run the Node.js application
 # --env-file-if-exists loads variables from a .env file in the working
-# directory (see .env.dist) if one was copied into the image or mounted
-# as a volume; it is a no-op when no .env file is present.
+# directory if one is mounted as a volume; it is a no-op when none is
+# present. .env is never copied into the image (see .dockerignore):
+# docker-compose.yml.dist passes its variables to the container instead.
 CMD [ "node", "--env-file-if-exists=.env", "server.js" ]
