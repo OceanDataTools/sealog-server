@@ -5461,7 +5461,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other eel-like"
             },
             {
@@ -5884,7 +5884,7 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-2A"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
@@ -5892,7 +5892,7 @@
                 "event_option_value": "Hydrothermally-altered"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox"
             },
             {
@@ -6070,10 +6070,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -6287,10 +6287,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia;Unknown Coral Group"
             },
             {
@@ -6417,10 +6417,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -6590,7 +6590,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other eel-like"
             }
         ],
@@ -7400,10 +7400,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other"
             }
         ],
@@ -8135,10 +8135,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -8328,10 +8328,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -8361,10 +8361,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -8407,10 +8407,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -8473,10 +8473,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -8738,10 +8738,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -8789,10 +8789,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -8868,10 +8868,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -8910,10 +8910,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -9043,10 +9043,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other"
             }
         ],
@@ -9142,10 +9142,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -9262,7 +9262,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -9775,11 +9775,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-2B"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox"
             }
         ],
@@ -10960,7 +10960,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -11039,10 +11039,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -11248,7 +11248,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -11397,7 +11397,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -11474,7 +11474,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -11508,7 +11508,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -11606,10 +11606,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -11715,7 +11715,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -11780,7 +11780,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -11937,7 +11937,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -11970,7 +11970,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -12003,7 +12003,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -12170,7 +12170,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "associates",
@@ -12221,7 +12221,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "associates",
@@ -12254,7 +12254,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "associates",
@@ -12416,7 +12416,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -12468,7 +12468,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -12514,7 +12514,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -12653,7 +12653,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -12774,7 +12774,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -12853,7 +12853,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -12995,7 +12995,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -13098,7 +13098,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -13217,7 +13217,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -13241,7 +13241,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -13283,7 +13283,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -13353,7 +13353,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -13428,7 +13428,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -13510,7 +13510,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -13613,7 +13613,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -13773,7 +13773,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -13855,7 +13855,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -14023,7 +14023,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             },
             {
                 "event_option_name": "event_comment",
@@ -14059,7 +14059,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -14156,7 +14156,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -14253,7 +14253,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -14320,7 +14320,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "associates",
@@ -14455,7 +14455,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -14484,10 +14484,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -14519,7 +14519,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -14960,10 +14960,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -15288,10 +15288,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -15366,10 +15366,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -15393,7 +15393,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15476,7 +15476,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15509,7 +15509,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15542,7 +15542,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15584,7 +15584,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -15621,7 +15621,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15726,7 +15726,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15792,7 +15792,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15867,7 +15867,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -15891,7 +15891,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -16109,7 +16109,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -16790,10 +16790,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -17263,10 +17263,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -17300,7 +17300,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -17408,10 +17408,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -17891,7 +17891,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -17933,7 +17933,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Cusk eel"
             }
         ],
@@ -18393,7 +18393,7 @@
                 "event_option_notation": "CV:SAMPLLOC::BIO-BOX-1B-BB1-B"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Indurated Sediment;Mn-Ox"
             }
         ],
@@ -18764,11 +18764,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-2B"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox"
             },
             {
@@ -18884,10 +18884,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -18959,7 +18959,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -19058,10 +19058,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -19532,10 +19532,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -19709,10 +19709,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -19987,10 +19987,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             }
         ],
@@ -20286,10 +20286,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -20609,10 +20609,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -20664,10 +20664,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -21087,10 +21087,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -21349,10 +21349,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -21481,10 +21481,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -21679,7 +21679,7 @@
                 "event_option_notation": "CV:SAMPLLOC::BIO-BOX-1A-BB1-A"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             }
         ],
@@ -21754,7 +21754,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "associates",
@@ -21965,10 +21965,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -22233,10 +22233,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -22283,10 +22283,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -22373,10 +22373,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -22541,10 +22541,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -22782,10 +22782,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -24017,7 +24017,7 @@
                 "event_option_notation": "CV:SAMPLLOC::BIO-BOX-1A-BB1-A"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             }
         ],
@@ -24868,7 +24868,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -24892,7 +24892,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -24907,7 +24907,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -24946,7 +24946,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -24970,7 +24970,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -24985,7 +24985,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25000,7 +25000,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25015,7 +25015,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25030,7 +25030,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25054,7 +25054,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25069,7 +25069,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25084,7 +25084,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25136,7 +25136,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25160,7 +25160,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25208,7 +25208,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25241,7 +25241,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25256,7 +25256,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25313,7 +25313,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -25337,7 +25337,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -26503,7 +26503,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -27029,7 +27029,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -28253,11 +28253,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-2D"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox;Fe-Ox"
             }
         ],
@@ -28658,10 +28658,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -29252,10 +29252,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -29622,10 +29622,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -29736,7 +29736,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -29760,7 +29760,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -29850,10 +29850,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -29952,10 +29952,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -30026,10 +30026,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -30072,10 +30072,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -30427,10 +30427,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -30497,10 +30497,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -31188,7 +31188,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -31298,10 +31298,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -31638,7 +31638,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -32674,10 +32674,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -32716,10 +32716,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -33734,11 +33734,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-1A"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Fe-Ox"
             }
         ],
@@ -34257,10 +34257,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -35115,10 +35115,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -35175,10 +35175,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -36240,10 +36240,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -36404,10 +36404,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -36483,10 +36483,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -36606,10 +36606,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             },
             {
@@ -37276,11 +37276,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-1B"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Fe-Ox"
             }
         ],
@@ -37541,7 +37541,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -37801,10 +37801,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -37891,10 +37891,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -37967,7 +37967,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -38851,7 +38851,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -39123,7 +39123,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -39246,10 +39246,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -40750,7 +40750,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -40765,7 +40765,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -40796,7 +40796,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -40870,7 +40870,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -40885,7 +40885,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -40925,7 +40925,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -40940,7 +40940,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -41516,11 +41516,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-1C"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox"
             }
         ],
@@ -41788,7 +41788,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -41812,7 +41812,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",
@@ -42399,10 +42399,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -42591,10 +42591,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -43036,7 +43036,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -43087,7 +43087,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -43170,7 +43170,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -43315,7 +43315,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -43640,10 +43640,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             }
         ],
@@ -43811,10 +43811,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -44405,11 +44405,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-1A"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox;Fe-Ox"
             }
         ],
@@ -45373,7 +45373,7 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
                 "event_option_name": "speculated_id",
@@ -45660,10 +45660,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Octocorallia"
             }
         ],
@@ -46628,11 +46628,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-2D"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Fe-Ox;Mn-Ox"
             }
         ],
@@ -46792,10 +46792,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -46949,7 +46949,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             }
         ],
@@ -47029,10 +47029,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -47159,10 +47159,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -47290,10 +47290,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -47546,10 +47546,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -47591,10 +47591,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -48009,10 +48009,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -49306,10 +49306,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -49341,7 +49341,7 @@
                 "event_option_value": "Fish"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other Fish Type"
             },
             {
@@ -49616,10 +49616,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Unknown Coral Group"
             },
             {
@@ -49753,10 +49753,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -49827,10 +49827,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -50018,10 +50018,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Other"
             },
             {
@@ -50190,10 +50190,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -50807,10 +50807,10 @@
             },
             {
                 "event_option_name": "type",
-                "event_option_value": " Coral"
+                "event_option_value": "Coral"
             },
             {
-                "event_option_name": "group",
+                "event_option_name": "sub_type",
                 "event_option_value": "Hexacorallia"
             },
             {
@@ -51521,11 +51521,11 @@
                 "event_option_notation": "CV:SAMPLLOC::ROCK-BOX-2C"
             },
             {
-                "event_option_name": "igneous_rock_sample_type",
+                "event_option_name": "igneous_rock_type",
                 "event_option_value": "Mafic volcanic"
             },
             {
-                "event_option_name": "hydrothermal_rock_sample_type",
+                "event_option_name": "hydrothermal_rock_type",
                 "event_option_value": "Mn-Ox;Fe-Ox"
             }
         ],
@@ -52847,7 +52847,7 @@
         [
             {
                 "event_option_name": "type",
-                "event_option_value": "biology - intended sample"
+                "event_option_value": "Biology - Intended Sample"
             }
         ],
         "event_template_id": "640902349c0ebf0120843cd5",

@@ -951,7 +951,7 @@
           "Filament",
           "Other"
         ],
-        "event_option_name": "Microbiology Type",
+        "event_option_name": "Sub Type",
         "event_option_allow_freeform": false,
         "event_option_required": false
       },
@@ -1808,7 +1808,7 @@
         "event_option_default_value": ""
       },
       {
-        "event_option_name": "Igneous Rock Sample Type",
+        "event_option_name": "Igneous Rock Type",
         "event_option_type": "checkboxes",
         "event_option_required": false,
         "event_option_allow_freeform": false,
@@ -1848,11 +1848,11 @@
             "Volcaniclastic",
             "Mafic plutonic"
           ],
-          "event_option_name": "Igneous Rock Sample Type"
+          "event_option_name": "Igneous Rock Type"
         }
       },
       {
-        "event_option_name": "Hydrothermal Rock Sample Type",
+        "event_option_name": "Hydrothermal Rock Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Sulfide-Sulfate Chimney",
@@ -1903,7 +1903,7 @@
             "Fe-Ox",
             "Mn-Ox"
           ],
-          "event_option_name": "Hydrothermal Rock Sample Type"
+          "event_option_name": "Hydrothermal Rock Type"
         }
       }
     ],
@@ -1937,7 +1937,7 @@
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
-        "event_option_default_value": "biology",
+        "event_option_default_value": "Biology",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
@@ -1967,7 +1967,7 @@
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
-        "event_option_default_value": "biology - intended sample",
+        "event_option_default_value": "Biology - Intended Sample",
         "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
@@ -2325,7 +2325,7 @@
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
-        "event_option_default_value": "In situ Temperture",
+        "event_option_default_value": "In Situ Temperature",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
@@ -2406,13 +2406,13 @@
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
-        "event_option_default_value": " Coral",
+        "event_option_default_value": "Coral",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
       },
       {
-        "event_option_name": "Group",
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Hexacorallia",
@@ -2526,7 +2526,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Group",
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Anglerfish",
