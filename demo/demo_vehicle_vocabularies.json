@@ -1,0 +1,570 @@
+[
+  {
+    "collection": "L22",
+    "visibility": {
+      "mode": "show_only_listed",
+      "terms": [
+        "TOOL0412",
+        "TOOL1111",
+        "TOOL2039"
+      ]
+    }
+  },
+  {
+    "collection": "SAMPLLOC",
+    "title": "Sample Locations for the ROV",
+    "prefix": "CV",
+    "terms": [
+      {
+        "id": "BAG-1",
+        "notation": "CV:SAMPLLOC::BAG-1",
+        "uri": "",
+        "prefLabel": "Bag 1",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "BAG-2",
+        "notation": "CV:SAMPLLOC::BAG-2",
+        "uri": "",
+        "prefLabel": "Bag 2",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "BAG-3",
+        "notation": "CV:SAMPLLOC::BAG-3",
+        "uri": "",
+        "prefLabel": "Bag 3",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "BAG-4",
+        "notation": "CV:SAMPLLOC::BAG-4",
+        "uri": "",
+        "prefLabel": "Bag 4",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "BIO-BOX-1A-BB1-A",
+        "notation": "CV:SAMPLLOC::BIO-BOX-1A-BB1-A",
+        "uri": "",
+        "prefLabel": "Bio-Box 1A",
+        "altLabel": "BB1-A",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "BIO-BOX-1B-BB1-B",
+        "notation": "CV:SAMPLLOC::BIO-BOX-1B-BB1-B",
+        "uri": "",
+        "prefLabel": "Bio-Box 1B",
+        "altLabel": "BB1-B",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT10-BLUE-ORANGE",
+        "notation": "CV:SAMPLLOC::GT10-BLUE-ORANGE",
+        "uri": "",
+        "prefLabel": "Gas Tight: blue-orange",
+        "altLabel": "GT10",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT11-PURPLE",
+        "notation": "CV:SAMPLLOC::GT11-PURPLE",
+        "uri": "",
+        "prefLabel": "Gas Tight: purple",
+        "altLabel": "GT11",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT12-YELLOW-RED",
+        "notation": "CV:SAMPLLOC::GT12-YELLOW-RED",
+        "uri": "",
+        "prefLabel": "Gas Tight: yellow-red",
+        "altLabel": "GT12",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT16-GREEN-RED",
+        "notation": "CV:SAMPLLOC::GT16-GREEN-RED",
+        "uri": "",
+        "prefLabel": "Gas Tight: green-red",
+        "altLabel": "GT16",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT17-WHITE",
+        "notation": "CV:SAMPLLOC::GT17-WHITE",
+        "uri": "",
+        "prefLabel": "Gas Tight: white",
+        "altLabel": "GT17",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT18-ORANGE-WHITE-BLACK",
+        "notation": "CV:SAMPLLOC::GT18-ORANGE-WHITE-BLACK",
+        "uri": "",
+        "prefLabel": "Gas Tight: orange-white-black",
+        "altLabel": "GT18",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT2-WHITE-BLUE",
+        "notation": "CV:SAMPLLOC::GT2-WHITE-BLUE",
+        "uri": "",
+        "prefLabel": "Gas Tight: white-blue",
+        "altLabel": "GT02",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT5-BLACK",
+        "notation": "CV:SAMPLLOC::GT5-BLACK",
+        "uri": "",
+        "prefLabel": "Gas Tight: black",
+        "altLabel": "GT05",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT6-RED-BLACK",
+        "notation": "CV:SAMPLLOC::GT6-RED-BLACK",
+        "uri": "",
+        "prefLabel": "Gas Tight: red-black",
+        "altLabel": "GT06",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "GT9-RED",
+        "notation": "CV:SAMPLLOC::GT9-RED",
+        "uri": "",
+        "prefLabel": "Gas Tight: red",
+        "altLabel": "GT09",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "NISKIN-1-5-L",
+        "notation": "CV:SAMPLLOC::NISKIN-1-5-L",
+        "uri": "",
+        "prefLabel": "Niskin 1 (5 L)",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "NISKIN-2-5-L",
+        "notation": "CV:SAMPLLOC::NISKIN-2-5-L",
+        "uri": "",
+        "prefLabel": "Niskin 2 (5 L)",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "NISKIN-3-5-L",
+        "notation": "CV:SAMPLLOC::NISKIN-3-5-L",
+        "uri": "",
+        "prefLabel": "Niskin 3 (5 L)",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "NISKIN-4-5-L",
+        "notation": "CV:SAMPLLOC::NISKIN-4-5-L",
+        "uri": "",
+        "prefLabel": "Niskin 4 (5 L)",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "NISKIN-5-2-5-L",
+        "notation": "CV:SAMPLLOC::NISKIN-5-2-5-L",
+        "uri": "",
+        "prefLabel": "Niskin 5 (2.5 L)",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "NISKIN-6-2-5L",
+        "notation": "CV:SAMPLLOC::NISKIN-6-2-5L",
+        "uri": "",
+        "prefLabel": "Niskin 6 (2.5L)",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PORT-QUIVER-1-PQ1",
+        "notation": "CV:SAMPLLOC::PORT-QUIVER-1-PQ1",
+        "uri": "",
+        "prefLabel": "Port Quiver 1",
+        "altLabel": "PQ1",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PORT-QUIVER-2-PQ2",
+        "notation": "CV:SAMPLLOC::PORT-QUIVER-2-PQ2",
+        "uri": "",
+        "prefLabel": "Port Quiver 2",
+        "altLabel": "PQ2",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PORT-QUIVER-3-PQ3",
+        "notation": "CV:SAMPLLOC::PORT-QUIVER-3-PQ3",
+        "uri": "",
+        "prefLabel": "Port Quiver 3",
+        "altLabel": "PQ3",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PORT-QUIVER-4-PQ4",
+        "notation": "CV:SAMPLLOC::PORT-QUIVER-4-PQ4",
+        "uri": "",
+        "prefLabel": "Port Quiver 4",
+        "altLabel": "PQ4",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PORT-QUIVER-5-PQ5",
+        "notation": "CV:SAMPLLOC::PORT-QUIVER-5-PQ5",
+        "uri": "",
+        "prefLabel": "Port Quiver 5",
+        "altLabel": "PQ5",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PORT-QUIVER-6-PQ6",
+        "notation": "CV:SAMPLLOC::PORT-QUIVER-6-PQ6",
+        "uri": "",
+        "prefLabel": "Port Quiver 6",
+        "altLabel": "PQ6",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-1A",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-1A",
+        "uri": "",
+        "prefLabel": "Rock-Box 1A",
+        "altLabel": "RB1-A",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-1B",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-1B",
+        "uri": "",
+        "prefLabel": "Rock-Box 1B",
+        "altLabel": "RB1-B",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-1C",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-1C",
+        "uri": "",
+        "prefLabel": "Rock-Box 1C",
+        "altLabel": "RB1-C",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-1D",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-1D",
+        "uri": "",
+        "prefLabel": "Rock-Box 1D",
+        "altLabel": "RB1-D",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-2A",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-2A",
+        "uri": "",
+        "prefLabel": "Rock-Box 2A",
+        "altLabel": "RB2-A",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-2B",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-2B",
+        "uri": "",
+        "prefLabel": "Rock-Box 2B",
+        "altLabel": "RB2-B",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-2C",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-2C",
+        "uri": "",
+        "prefLabel": "Rock-Box 2C",
+        "altLabel": "RB2-C",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "ROCK-BOX-2D",
+        "notation": "CV:SAMPLLOC::ROCK-BOX-2D",
+        "uri": "",
+        "prefLabel": "Rock-Box 2D",
+        "altLabel": "RB2-D",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "STBD-QUIVER-1-SQ1",
+        "notation": "CV:SAMPLLOC::STBD-QUIVER-1-SQ1",
+        "uri": "",
+        "prefLabel": "Stbd Quiver 1",
+        "altLabel": "SQ1",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "STBD-QUIVER-2-SQ2",
+        "notation": "CV:SAMPLLOC::STBD-QUIVER-2-SQ2",
+        "uri": "",
+        "prefLabel": "Stbd Quiver 2",
+        "altLabel": "SQ2",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "STBD-QUIVER-3-SQ3",
+        "notation": "CV:SAMPLLOC::STBD-QUIVER-3-SQ3",
+        "uri": "",
+        "prefLabel": "Stbd Quiver 3",
+        "altLabel": "SQ3",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "STBD-QUIVER-4-SQ4",
+        "notation": "CV:SAMPLLOC::STBD-QUIVER-4-SQ4",
+        "uri": "",
+        "prefLabel": "Stbd Quiver 4",
+        "altLabel": "SQ4",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "STBD-QUIVER-5-SQ5",
+        "notation": "CV:SAMPLLOC::STBD-QUIVER-5-SQ5",
+        "uri": "",
+        "prefLabel": "Stbd Quiver 5",
+        "altLabel": "SQ5",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "STBD-QUIVER-6-SQ6",
+        "notation": "CV:SAMPLLOC::STBD-QUIVER-6-SQ6",
+        "uri": "",
+        "prefLabel": "Stbd Quiver 6",
+        "altLabel": "SQ6",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-1",
+        "notation": "CV:SAMPLLOC::SUCTION-1",
+        "uri": "",
+        "prefLabel": "Suction 1",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-2",
+        "notation": "CV:SAMPLLOC::SUCTION-2",
+        "uri": "",
+        "prefLabel": "Suction 2",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-3",
+        "notation": "CV:SAMPLLOC::SUCTION-3",
+        "uri": "",
+        "prefLabel": "Suction 3",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-4",
+        "notation": "CV:SAMPLLOC::SUCTION-4",
+        "uri": "",
+        "prefLabel": "Suction 4",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-5",
+        "notation": "CV:SAMPLLOC::SUCTION-5",
+        "uri": "",
+        "prefLabel": "Suction 5",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-6",
+        "notation": "CV:SAMPLLOC::SUCTION-6",
+        "uri": "",
+        "prefLabel": "Suction 6",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-7",
+        "notation": "CV:SAMPLLOC::SUCTION-7",
+        "uri": "",
+        "prefLabel": "Suction 7",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "SUCTION-8",
+        "notation": "CV:SAMPLLOC::SUCTION-8",
+        "uri": "",
+        "prefLabel": "Suction 8",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      }
+    ]
+  }
+]

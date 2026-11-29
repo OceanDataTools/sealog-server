@@ -1,0 +1,16 @@
+[
+  {
+    "name": "sample_id",
+    "format": "{cruise_id}_{lowering_id}_Sample_{n:03}",
+    "scope": "lowering",
+    "start": 1,
+    "description": ""
+  },
+  {
+    "name": "marker_id",
+    "format": "{cruise_id}_{lowering_id}_Marker_{n:03}",
+    "scope": "lowering",
+    "start": 1,
+    "description": ""
+  }
+]

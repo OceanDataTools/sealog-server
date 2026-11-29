@@ -9,6 +9,11 @@ const {
 
 const { filePreProcessor } = require('../lib/utils');
 const { ensureCollectionIndexes } = require('../lib/db_indexes');
+const { currentCruise, currentLowering } = require('../lib/demo');
+const { sequenceCountersTable, sequencesTable } = require('../lib/sequences');
+const { applyVocabulary, setVisibility } = require('../lib/vocabularies');
+const DemoSequences = require('../demo/demo_vehicle_sequences.json');
+const DemoVocabularies = require('../demo/demo_vehicle_vocabularies.json');
 
 exports.plugin = {
   name: 'db_init_demo_vehicle',
@@ -39,7 +44,7 @@ exports.plugin = {
     try {
       const collection = await db.createCollection(cruisesTable);
       const init_data = filePreProcessor('./demo/FKt230303_cruiseRecord.json', 'cruises');
-      await collection.insertMany(init_data);
+      await collection.insertMany([...init_data, currentCruise()]);
     }
     catch (err) {
       console.error('CREATE ERROR:', err.code);
@@ -65,7 +70,7 @@ exports.plugin = {
     try {
       const collection = await db.createCollection(loweringsTable);
       const init_data = filePreProcessor('./demo/FKt230303_S0492_loweringRecord.json', 'lowerings');
-      await collection.insertMany(init_data);
+      await collection.insertMany([...init_data, currentLowering()]);
     }
     catch (err) {
       console.error('CREATE ERROR:', err.code);
@@ -150,6 +155,40 @@ exports.plugin = {
     }
     catch (err) {
       console.error('CREATE ERROR:', err.code);
+      throw (err);
+    }
+
+
+    // Emptied rather than dropped: the sequences routes built their indexes
+    // when they registered
+    console.log('Resetting ID Sequences');
+    try {
+      await db.collection(sequenceCountersTable).deleteMany({});
+      await db.collection(sequencesTable).deleteMany({});
+      await db.collection(sequencesTable).insertMany(DemoSequences.map((sequence) => ({ ...sequence })));
+    }
+    catch (err) {
+      console.error('CREATE ERROR:', err.code);
+      throw (err);
+    }
+
+
+    // Registered after db_vocabularies, so the seed bundle is already loaded.
+    // Entries with terms are the demo's local vocabularies.
+    console.log('Loading Local Vocabularies and Setting Term Visibility');
+    try {
+      for (const { visibility, ...vocabulary } of DemoVocabularies) {
+        if (vocabulary.terms) {
+          await applyVocabulary(db, vocabulary, 'local');
+        }
+
+        if (visibility) {
+          await setVisibility(db, vocabulary.collection, visibility);
+        }
+      }
+    }
+    catch (err) {
+      console.error('UPDATE ERROR:', err.code);
       throw (err);
     }
 

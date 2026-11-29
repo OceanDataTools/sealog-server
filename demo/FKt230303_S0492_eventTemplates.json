@@ -5,9 +5,23 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Off deck",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "OffDeck",
         "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
@@ -27,12 +41,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "In water",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "",
         "event_option_required": false,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act16"
+          ]
+        }
       }
     ],
     "system_template": true,
@@ -49,12 +83,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Action",
         "event_option_type": "static text",
-        "event_option_default_value": "Descending",
+        "event_option_default_value": "",
         "event_option_required": false,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act14"
+          ]
+        }
+      },
+      {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
       }
     ],
     "system_template": true,
@@ -71,12 +125,32 @@
     "event_free_text_required": true,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "On bottom",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "",
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act7"
+          ]
+        }
       }
     ],
     "system_template": true,
@@ -93,12 +167,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Off bottom",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "",
         "event_option_required": false,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act30"
+          ]
+        }
       }
     ],
     "system_template": true,
@@ -115,9 +209,23 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "On surface",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "OnSurface",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
@@ -137,12 +245,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Out of water",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "",
         "event_option_required": false,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act29"
+          ]
+        }
       }
     ],
     "system_template": true,
@@ -159,9 +287,23 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "On deck",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "OnDeck",
         "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
@@ -181,22 +323,51 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Status",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Beacon Tracking",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "BeaconTracking",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
       },
       {
+        "event_option_name": "Instrument",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "L22",
+          "terms": [
+            "TOOL1111"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Beacon",
         "event_option_type": "checkboxes",
         "event_option_values": [
-          "Primary Beacon",
-          "Secondary Beacon"
+          "Primary",
+          "Secondary"
         ],
         "event_option_allow_freeform": false,
-        "event_option_required": false
+        "event_option_required": true,
+        "event_option_default_value": "Primary"
       }
     ],
     "system_template": true,
@@ -213,12 +384,32 @@
     "event_free_text_required": true,
     "event_options": [
       {
-        "event_option_name": "Milestone",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Aborted",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
+        "event_option_type": "static text",
+        "event_option_default_value": "",
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act23"
+          ]
+        }
       }
     ],
     "system_template": true,
@@ -230,61 +421,45 @@
     "id": "5e49e37370863776a524b2ed"
   },
   {
-    "event_name": "Float Off",
-    "event_value": "VEHICLE",
-    "event_free_text_required": false,
-    "event_options": [
-      {
-        "event_option_name": "Status",
-        "event_option_type": "static text",
-        "event_option_default_value": "float off",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
-      }
-    ],
-    "system_template": true,
-    "template_categories": [
-      "vehicle"
-    ],
-    "disabled": false,
-    "admin_only": true,
-    "id": "5e75ea43c80151b9a16951a2"
-  },
-  {
-    "event_name": "Float On",
-    "event_value": "VEHICLE",
-    "event_free_text_required": false,
-    "event_options": [
-      {
-        "event_option_name": "Status",
-        "event_option_type": "static text",
-        "event_option_default_value": "float on",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
-      }
-    ],
-    "system_template": true,
-    "template_categories": [
-      "vehicle"
-    ],
-    "disabled": false,
-    "admin_only": true,
-    "id": "5e75ea53c80151b9a16951b8"
-  },
-  {
     "event_name": "INS Reset",
     "event_value": "VEHICLE",
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Status",
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Action",
         "event_option_type": "static text",
         "event_option_default_value": "INS Reset",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
+      },
+      {
+        "event_option_name": "Instrument",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "L22",
+          "terms": [
+            "TOOL1111"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
       }
     ],
     "system_template": true,
@@ -301,6 +476,20 @@
     "event_free_text_required": true,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro4"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
@@ -315,6 +504,17 @@
         ],
         "event_option_allow_freeform": false,
         "event_option_required": false
+      },
+      {
+        "event_option_name": "Instrument",
+        "event_option_type": "checkboxes",
+        "event_option_vocab": {
+          "collection": "L22"
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
       }
     ],
     "system_template": true,
@@ -327,149 +527,24 @@
     "id": "5d949e8f2afbd9049e0efd46"
   },
   {
-    "event_name": "Sample Storage - General",
-    "event_value": "SAMPLE",
-    "event_free_text_required": false,
-    "event_options": [
-      {
-        "event_option_name": "Sample ID",
-        "event_option_required": true,
-        "event_option_type": "text",
-        "event_option_allow_freeform": false,
-        "event_option_values": [],
-        "event_option_default_value": ""
-      },
-      {
-        "event_option_name": "Type",
-        "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Heat Flow Probe Measurement",
-          "High Temp Measurement",
-          "Fluid Collection",
-          "Push Core",
-          "Water Sample",
-          "Rock Sample (Igneous)",
-          "Rock Sample (Sulfide-Sulfate)",
-          "Rock Sample (Carbonate)",
-          "Biology Sample",
-          "Colonization Array"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
-      },
-      {
-        "event_option_name": "Storage Location",
-        "event_option_type": "dropdown",
-        "event_option_values": [
-          "Niskin Bottle",
-          "Gas Tight",
-          "Major",
-          "Coral Quiver 1",
-          "Coral Quiver 2",
-          "Coral Quiver 3",
-          "Coral Quiver 4",
-          "Coral Quiver 5",
-          "Coral Quiver 6",
-          "Coral Quiver 7",
-          "Coral Quiver 8",
-          "Suction Sampler 1",
-          "Suction Sampler 2",
-          "Suction Sampler 3",
-          "Suction Sampler 4",
-          "Suction Sampler 5",
-          "Suction Sampler 6",
-          "Suction Sampler 7",
-          "Suction Sampler 8",
-          "Bio Box 3",
-          "Bio Box 4",
-          "Deployed"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false,
-        "event_option_visibility": {
-          "show_hide": "show if",
-          "event_option_name": "Type",
-          "event_option_values": [
-            "Push Core",
-            "Water Sample"
-          ]
-        }
-      },
-      {
-        "event_option_name": "Sample Description",
-        "event_option_type": "text",
-        "event_option_required": true,
-        "event_option_allow_freeform": false,
-        "event_option_values": []
-      }
-    ],
-    "system_template": true,
-    "template_categories": [
-      "science"
-    ],
-    "disabled": true,
-    "admin_only": false,
-    "id": "5d949dc82afbd9049e0efd44"
-  },
-  {
-    "event_name": "SSP to Ranger",
-    "event_value": "VEHICLE",
-    "event_free_text_required": false,
-    "event_options": [
-      {
-        "event_option_name": "Status",
-        "event_option_type": "static text",
-        "event_option_default_value": "SSP to Ranger",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
-      }
-    ],
-    "system_template": true,
-    "template_categories": [
-      "vehicle"
-    ],
-    "disabled": false,
-    "admin_only": true,
-    "id": "60ccb0d7cd0c5b05515466e8"
-  },
-  {
-    "event_name": "ASNAP 1sec/10sec",
-    "event_value": "ASNAP",
-    "system_template": true,
-    "disabled": false,
-    "admin_only": false,
-    "event_free_text_required": false,
-    "event_options": [
-      {
-        "event_option_name": "Status",
-        "event_option_type": "static text",
-        "event_option_default_value": "Interval Change",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Timing",
-        "event_option_type": "radio buttons",
-        "event_option_values": [
-          "1 Sec",
-          "10 Sec"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
-      }
-    ],
-    "template_categories": [
-      "video"
-    ],
-    "id": "6429825a6594c997767aa5f8"
-  },
-  {
     "event_name": "Photo - General",
     "event_value": "IMAGERY",
     "event_free_text_required": false,
     "event_options": [
+      {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
@@ -509,17 +584,35 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Milestone",
-        "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Start",
-          "End"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro11"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Action",
+        "event_option_type": "radio buttons",
+        "event_option_values": [],
+        "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act1",
+            "act2"
+          ]
+        }
+      },
+      {
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -542,6 +635,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Media Type",
         "event_option_type": "radio buttons",
         "event_option_values": [
@@ -552,7 +659,7 @@
         "event_option_allow_freeform": false
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -582,6 +689,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_required": false,
         "event_option_type": "static text",
@@ -590,7 +711,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_required": false,
         "event_option_allow_freeform": false,
@@ -840,6 +961,20 @@
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
+      },
+      {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
       }
     ],
     "system_template": false,
@@ -865,14 +1000,18 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Status",
+        "event_option_name": "Action",
         "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Start of highlight",
-          "End of highlight"
-        ],
+        "event_option_values": [],
         "event_option_allow_freeform": false,
-        "event_option_required": false
+        "event_option_required": false,
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act1",
+            "act2"
+          ]
+        }
       }
     ],
     "system_template": false,
@@ -889,23 +1028,33 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Type",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Logging",
+        "event_option_default_value": "",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro2"
+          ]
+        }
       },
       {
-        "event_option_name": "Status",
+        "event_option_name": "Action",
         "event_option_type": "dropdown",
-        "event_option_values": [
-          "Started Logging",
-          "Stopped Logging"
-        ],
+        "event_option_values": [],
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_default_value": "Started Logging"
+        "event_option_default_value": "Start",
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act1",
+            "act2"
+          ]
+        }
       },
       {
         "event_option_name": "Camera",
@@ -939,22 +1088,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Type",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Transect",
+        "event_option_default_value": "",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro11"
+          ]
+        }
       },
       {
-        "event_option_name": "Status",
+        "event_option_name": "Action",
         "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Start of transect",
-          "End of transect"
-        ],
+        "event_option_values": [],
         "event_option_allow_freeform": false,
-        "event_option_required": false
+        "event_option_required": false,
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act1",
+            "act2"
+          ]
+        }
       },
       {
         "event_option_name": "Transect Number",
@@ -985,9 +1144,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
-        "event_option_type": "text",
+        "event_option_type": "sequence",
         "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_sequence": "sample_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
+        "event_option_type": "text",
+        "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
       },
@@ -1000,25 +1182,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Bottle ID",
-        "event_option_type": "radio buttons",
-        "event_option_values": [
-          "GT2 white-blue",
-          "GT5 black",
-          "GT6 red-black",
-          "GT9 red",
-          "GT10 blue-orange",
-          "GT11 purple",
-          "GT12 yellow-red",
-          "GT16 green-red",
-          "GT17 white",
-          "GT18 orange-white-black"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
-      },
-      {
-        "event_option_name": "Fluid Type",
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Black",
@@ -1032,17 +1196,33 @@
         "event_option_allow_freeform": false
       },
       {
+        "event_option_name": "Storage Location",
+        "event_option_type": "radio buttons",
+        "event_option_values": [],
+        "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_vocab": {
+          "collection": "SAMPLLOC",
+          "terms": [
+            "GT5-BLACK",
+            "GT10-BLUE-ORANGE",
+            "GT16-GREEN-RED",
+            "GT18-ORANGE-WHITE-BLACK",
+            "GT11-PURPLE",
+            "GT9-RED",
+            "GT6-RED-BLACK",
+            "GT2-WHITE-BLUE",
+            "GT12-YELLOW-RED",
+            "GT17-WHITE"
+          ]
+        },
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Temp Max",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_required": false,
-        "event_option_allow_freeform": false,
         "event_option_values": []
       }
     ],
@@ -1057,7 +1237,30 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
+        "event_option_type": "sequence",
+        "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_sequence": "sample_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_required": true,
         "event_option_allow_freeform": false,
@@ -1072,25 +1275,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Bottle ID",
-        "event_option_type": "radio buttons",
-        "event_option_values": [
-          "GT2 white-blue",
-          "GT5 black",
-          "GT6 red-black",
-          "GT9 red",
-          "GT10 blue-orange",
-          "GT11 purple",
-          "GT12 yellow-red",
-          "GT16 green-red",
-          "GT17 white",
-          "GT18 orange-white-black"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
-      },
-      {
-        "event_option_name": "Fluid Type",
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Black",
@@ -1104,29 +1289,34 @@
         "event_option_allow_freeform": false
       },
       {
+        "event_option_name": "Storage Location",
+        "event_option_type": "radio buttons",
+        "event_option_values": [],
+        "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_vocab": {
+          "collection": "SAMPLLOC",
+          "terms": [
+            "GT5-BLACK",
+            "GT10-BLUE-ORANGE",
+            "GT16-GREEN-RED",
+            "GT18-ORANGE-WHITE-BLACK",
+            "GT11-PURPLE",
+            "GT9-RED",
+            "GT6-RED-BLACK",
+            "GT12-YELLOW-RED",
+            "GT2-WHITE-BLUE",
+            "GT17-WHITE"
+          ]
+        },
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Temp Max",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
-      },
-      {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_required": true,
-        "event_option_allow_freeform": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Storage Location",
-        "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Starboard Valve 2",
-          "Port Valve 5",
-          "Port Valve 6"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
       }
     ],
     "template_categories": [
@@ -1149,9 +1339,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
-        "event_option_type": "text",
+        "event_option_type": "sequence",
         "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_sequence": "sample_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
+        "event_option_type": "text",
+        "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
       },
@@ -1162,6 +1375,37 @@
         "event_option_allow_freeform": false,
         "event_option_required": false,
         "event_option_values": []
+      },
+      {
+        "event_option_name": "Sub Type",
+        "event_option_type": "checkboxes",
+        "event_option_values": [
+          "Black",
+          "White",
+          "Clear",
+          "Diffuse",
+          "Focused",
+          "Seawater"
+        ],
+        "event_option_allow_freeform": false,
+        "event_option_required": false
+      },
+      {
+        "event_option_name": "Storage Location",
+        "event_option_type": "dropdown",
+        "event_option_required": false,
+        "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "SAMPLLOC",
+          "terms": [
+            "BAG-4",
+            "BAG-3",
+            "BAG-2",
+            "BAG-1"
+          ]
+        },
+        "event_option_default_value": ""
       },
       {
         "event_option_name": "HFS Type",
@@ -1177,34 +1421,6 @@
           "RNA Filter 2"
         ],
         "event_option_allow_freeform": false
-      },
-      {
-        "event_option_name": "Piston/Bag Number",
-        "event_option_type": "text",
-        "event_option_required": false,
-        "event_option_allow_freeform": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Fluid Type",
-        "event_option_type": "checkboxes",
-        "event_option_values": [
-          "Black",
-          "White",
-          "Clear",
-          "Diffuse",
-          "Focused",
-          "Seawater"
-        ],
-        "event_option_allow_freeform": false,
-        "event_option_required": false
-      },
-      {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_required": false,
-        "event_option_allow_freeform": false,
-        "event_option_values": []
       },
       {
         "event_option_name": "Temp Max",
@@ -1236,7 +1452,28 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
+        "event_option_type": "text",
+        "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_values": []
+      },
+      {
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_required": true,
         "event_option_allow_freeform": false,
@@ -1251,21 +1488,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Bottle Number",
-        "event_option_type": "checkboxes",
-        "event_option_values": [
-          "1 (5 L)",
-          "2 (5 L)",
-          "3 (5 L)",
-          "4 (5 L)",
-          "5 (2.5 L)",
-          "6 (2.5L)"
-        ],
-        "event_option_required": true,
-        "event_option_allow_freeform": false
-      },
-      {
-        "event_option_name": "Fluid type",
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Focused flow",
@@ -1279,16 +1502,28 @@
         "event_option_required": false
       },
       {
+        "event_option_name": "Storage Location",
+        "event_option_type": "dropdown",
+        "event_option_values": [],
+        "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_vocab": {
+          "collection": "SAMPLLOC",
+          "terms": [
+            "NISKIN-1-5-L",
+            "NISKIN-2-5-L",
+            "NISKIN-3-5-L",
+            "NISKIN-4-5-L",
+            "NISKIN-5-2-5-L",
+            "NISKIN-6-2-5L"
+          ]
+        },
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Altitude above bottom",
         "event_option_type": "text",
         "event_option_required": false,
-        "event_option_allow_freeform": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_required": true,
         "event_option_allow_freeform": false,
         "event_option_values": []
       }
@@ -1307,6 +1542,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "static text",
         "event_option_default_value": "Fluid",
@@ -1315,7 +1564,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_required": false,
         "event_option_allow_freeform": false,
@@ -1349,7 +1598,8 @@
         "event_option_type": "text",
         "event_option_required": true,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_default_value": "{seq:sample_id} UPDATE"
       }
     ],
     "id": "6407dec89c0ebf0120841653"
@@ -1368,6 +1618,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro11"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "static text",
         "event_option_default_value": "Venting Area",
@@ -1376,14 +1640,26 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Status",
+        "event_option_name": "Station",
+        "event_option_type": "text",
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": []
+      },
+      {
+        "event_option_name": "Action",
         "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Venting Area Start",
-          "Venting Area End"
-        ],
+        "event_option_values": [],
         "event_option_required": true,
-        "event_option_allow_freeform": false
+        "event_option_allow_freeform": false,
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act1",
+            "act2"
+          ]
+        },
+        "event_option_default_value": ""
       }
     ],
     "id": "6407e0159c0ebf012084165a"
@@ -1401,7 +1677,29 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Anthropogenic Type",
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Type",
+        "event_option_type": "static text",
+        "event_option_default_value": "Anthropogenic",
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": []
+      },
+      {
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Barrel",
@@ -1415,14 +1713,6 @@
         ],
         "event_option_allow_freeform": false,
         "event_option_required": false
-      },
-      {
-        "event_option_name": "Type",
-        "event_option_type": "static text",
-        "event_option_default_value": "Anthropogenic",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
       }
     ],
     "id": "64089fea9c0ebf0120842482"
@@ -1441,9 +1731,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
-        "event_option_type": "text",
+        "event_option_type": "sequence",
         "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_sequence": "sample_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
+        "event_option_type": "text",
+        "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
       },
@@ -1456,39 +1769,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Storage Location",
-        "event_option_type": "checkboxes",
-        "event_option_required": true,
-        "event_option_allow_freeform": false,
-        "event_option_values": [
-          "Rock-Box 1A (RB1-A)",
-          "Rock-Box 1B (RB1-B)",
-          "Rock-Box 1C (RB1-C)",
-          "Rock-Box 1D (RB1-D)",
-          "Rock-Box 2A (RB2-A)",
-          "Rock-Box 2B (RB2-B)",
-          "Rock-Box 2C (RB2-C)",
-          "Rock-Box 2D (RB2-D)",
-          "Port Quiver 1 (PQ1)",
-          "Port Quiver 2(PQ2)",
-          "Port Quiver 3 (PQ3)",
-          "Port Quiver 4 (PQ4)",
-          "Port Quiver 5 (PQ5)",
-          "Port Quiver 6 (PQ6)",
-          "STBD Quiver 1 (SQ1)",
-          "STBD Quiver 2 (SQ2)",
-          "STBD Quiver 3 (SQ3)",
-          "STBD Quiver 4 (SQ4)",
-          "STBD Quiver 5 (SQ5)",
-          "STBD Quiver 6 (SQ6)",
-          "Bio Box1-A (BB1-A)",
-          "Bio Box 1-B (BB1-B)",
-          "Bio Box-2 (BB2)",
-          "Bio-Box-3 (BB3)"
-        ]
-      },
-      {
-        "event_option_name": "Sample Type",
+        "event_option_name": "Sub Type",
         "event_option_type": "radio buttons",
         "event_option_values": [
           "In Situ",
@@ -1499,11 +1780,25 @@
         "event_option_required": true
       },
       {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_required": false,
+        "event_option_name": "Storage Location",
+        "event_option_type": "checkboxes",
+        "event_option_required": true,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "SAMPLLOC",
+          "terms": [
+            "ROCK-BOX-1A",
+            "ROCK-BOX-1B",
+            "ROCK-BOX-1C",
+            "ROCK-BOX-1D",
+            "ROCK-BOX-2A",
+            "ROCK-BOX-2B",
+            "ROCK-BOX-2C",
+            "ROCK-BOX-2D"
+          ]
+        },
+        "event_option_default_value": ""
       },
       {
         "event_option_name": "Igneous Rock Sample Type",
@@ -1535,7 +1830,19 @@
           "Mesh Texture"
         ],
         "event_option_allow_freeform": false,
-        "event_option_required": false
+        "event_option_required": false,
+        "event_option_visibility": {
+          "show_hide": "show if",
+          "event_option_values": [
+            "Igneous (undifferentiated)",
+            "Diabase",
+            "Ultramafic plutonic",
+            "Mafic volcanic",
+            "Volcaniclastic",
+            "Mafic plutonic"
+          ],
+          "event_option_name": "Igneous Rock Sample Type"
+        }
       },
       {
         "event_option_name": "Hydrothermal Rock Sample Type",
@@ -1574,7 +1881,23 @@
           "Weathered"
         ],
         "event_option_allow_freeform": false,
-        "event_option_required": false
+        "event_option_required": false,
+        "event_option_visibility": {
+          "show_hide": "show if",
+          "event_option_values": [
+            "Sulfide-Sulfate Chimney",
+            "Hydrothermal mound",
+            "Carbonate cap rock",
+            "Vein",
+            "Carbonate chimney",
+            "Indurated Sediment",
+            "Sulfide-Sulfate Chimney talus",
+            "Carbonate chimney talus",
+            "Fe-Ox",
+            "Mn-Ox"
+          ],
+          "event_option_name": "Hydrothermal Rock Sample Type"
+        }
       }
     ],
     "id": "6408b11b9c0ebf0120842492"
@@ -1591,6 +1914,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "static text",
         "event_option_default_value": "biology",
@@ -1599,7 +1936,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -1633,7 +1970,8 @@
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_default_value": "{seq:sample_id} UPDATE"
       }
     ],
     "id": "640902349c0ebf0120843cd5"
@@ -1652,9 +1990,32 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
-        "event_option_type": "text",
+        "event_option_type": "sequence",
         "event_option_required": true,
+        "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_sequence": "sample_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
+        "event_option_type": "text",
+        "event_option_required": false,
         "event_option_allow_freeform": false,
         "event_option_values": []
       },
@@ -1664,13 +2025,6 @@
         "event_option_default_value": "Biology",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_required": false,
-        "event_option_allow_freeform": false,
         "event_option_values": []
       },
       {
@@ -1684,43 +2038,20 @@
           "Invertebrate (general)",
           "Other"
         ],
-        "event_option_name": "Biology Type",
+        "event_option_name": "Sub Type",
         "event_option_required": true,
         "event_option_allow_freeform": false
       },
       {
         "event_option_name": "Storage Location",
-        "event_option_type": "checkboxes",
+        "event_option_type": "dropdown",
         "event_option_required": true,
         "event_option_allow_freeform": false,
-        "event_option_values": [
-          "Bio-Box 1A (BB1-A)",
-          "Bio-Box 1B (BB1-B)",
-          "Port Quiver 1 (PQ1)",
-          "Port Quiver 2(PQ2)",
-          "Port Quiver 3 (PQ3)",
-          "Port Quiver 4 (PQ4)",
-          "Port Quiver 5 (PQ5)",
-          "Port Quiver 6 (PQ6)",
-          "STBD Quiver 1 (SQ1)",
-          "STBD Quiver 2 (SQ2)",
-          "STBD Quiver 3 (SQ3)",
-          "STBD Quiver 4 (SQ4)",
-          "STBD Quiver 5 (SQ5)",
-          "STBD Quiver 6 (SQ6)",
-          "Bag 1",
-          "Bag 2",
-          "Bag 3",
-          "Bag 4",
-          "Suction 1",
-          "Suction 2",
-          "Suction 3",
-          "Suction 4",
-          "Suction 5",
-          "Suction 6",
-          "Suction 7",
-          "Suction 8"
-        ]
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "SAMPLLOC"
+        },
+        "event_option_default_value": ""
       }
     ],
     "id": "640a16252fdd7e388976bd91"
@@ -1739,10 +2070,33 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro1"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Sample ID",
-        "event_option_type": "text",
+        "event_option_type": "sequence",
         "event_option_required": true,
         "event_option_allow_freeform": false,
+        "event_option_values": [],
+        "event_option_sequence": "sample_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
+        "event_option_type": "text",
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
         "event_option_values": []
       },
       {
@@ -1754,14 +2108,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Site Name",
-        "event_option_type": "text",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Color",
+        "event_option_name": "Sub Type",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -1813,31 +2160,41 @@
     "disabled": false,
     "admin_only": false,
     "template_categories": [
-      "science",
-      "sample"
+      "science"
     ],
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Type",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "Methane Spec Transect",
+        "event_option_default_value": "",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro11"
+          ]
+        }
       },
       {
-        "event_option_name": "Status",
+        "event_option_name": "Action",
         "event_option_type": "radio buttons",
-        "event_option_values": [
-          "Start",
-          "End"
-        ],
+        "event_option_values": [],
         "event_option_required": true,
-        "event_option_allow_freeform": false
+        "event_option_allow_freeform": false,
+        "event_option_vocab": {
+          "collection": "EL1",
+          "terms": [
+            "act1",
+            "act2"
+          ]
+        },
+        "event_option_default_value": ""
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -1848,26 +2205,31 @@
   },
   {
     "event_name": "Methane Spec Reading",
-    "event_value": "SAMPLE",
+    "event_value": "OBSERVATION",
     "system_template": false,
     "disabled": false,
     "admin_only": false,
     "template_categories": [
-      "science",
-      "sample"
+      "science"
     ],
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Type",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "In situ Methane",
+        "event_option_default_value": "",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        }
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -1895,22 +2257,30 @@
     "event_free_text_required": false,
     "event_options": [
       {
-        "event_option_name": "Marker ID",
-        "event_option_type": "text",
-        "event_option_allow_freeform": false,
-        "event_option_required": false,
-        "event_option_values": []
-      },
-      {
-        "event_option_name": "Status",
+        "event_option_name": "Process",
         "event_option_type": "static text",
-        "event_option_default_value": "deployed",
+        "event_option_default_value": "",
         "event_option_allow_freeform": false,
         "event_option_required": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro22"
+          ]
+        }
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Marker ID",
+        "event_option_type": "sequence",
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_sequence": "marker_id",
+        "event_option_default_value": ""
+      },
+      {
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -1921,7 +2291,7 @@
   },
   {
     "event_name": "Temperature Reading",
-    "event_value": "SAMPLE",
+    "event_value": "OBSERVATION",
     "system_template": false,
     "disabled": false,
     "admin_only": false,
@@ -1932,6 +2302,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "static text",
         "event_option_default_value": "In situ Temperture",
@@ -1940,7 +2324,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Site Name",
+        "event_option_name": "Station",
         "event_option_type": "text",
         "event_option_allow_freeform": false,
         "event_option_required": false,
@@ -1968,7 +2352,22 @@
       "video"
     ],
     "event_free_text_required": false,
-    "event_options": [],
+    "event_options": [
+      {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      }
+    ],
     "id": "640ca5542fdd7e388977858f"
   },
   {
@@ -1983,6 +2382,20 @@
     ],
     "event_free_text_required": false,
     "event_options": [
+      {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
@@ -2084,6 +2497,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "static text",
         "event_option_default_value": "Fish",
@@ -2158,6 +2585,20 @@
     "event_free_text_required": false,
     "event_options": [
       {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
+      {
         "event_option_name": "Type",
         "event_option_type": "static text",
         "event_option_default_value": "Sponge",
@@ -2166,7 +2607,7 @@
         "event_option_values": []
       },
       {
-        "event_option_name": "Group",
+        "event_option_name": "Sub Type",
         "event_option_type": "checkboxes",
         "event_option_values": [
           "Asbestopluma",
@@ -2238,6 +2679,20 @@
     ],
     "event_free_text_required": false,
     "event_options": [
+      {
+        "event_option_name": "Process",
+        "event_option_type": "static text",
+        "event_option_vocab": {
+          "collection": "EL2",
+          "terms": [
+            "pro8"
+          ]
+        },
+        "event_option_allow_freeform": false,
+        "event_option_required": false,
+        "event_option_values": [],
+        "event_option_default_value": ""
+      },
       {
         "event_option_name": "Type",
         "event_option_type": "static text",
