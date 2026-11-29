@@ -14,6 +14,10 @@ All notable changes to this project will be documented in this file.
 
 * Docker: `.env` is no longer copied into the image. A new `.dockerignore` also leaves out the host's `node_modules`, `venv`, `.git` and `sealog-files`. `docker-compose.yml.dist` passes `.env` to the container with an optional `env_file`, so every `.env.dist` setting reaches the server, including the vocabulary, database name and mail settings it didn't list; changing one needs a restart, not a rebuild (#230)
 
+### Fixes
+
+* A checkbox option's vocabulary notations are recorded in the order of its values, so each lines up with its value; they followed the template's term order, which differed when values were sent in another order (#236)
+
 ### Upgrade Notes
 
 * Add `csvColumnOrder` and `csvColumnExclude` to an existing `config/server_settings.js` to use them (see `server_settings.js.dist`); without them, exports are unchanged
