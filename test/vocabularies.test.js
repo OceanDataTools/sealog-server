@@ -422,8 +422,9 @@ describe('Vocabularies API', () => {
     it('keeps the terms recorded on events, deprecated, with the vocabulary', async () => {
       const [used, ...unused] = await db.collection(vocabularyTermsTable).find({ collection: 'L22' }).sort({ id: 1 }).toArray();
       const el1 = await db.collection(vocabularyTermsTable).findOne({ collection: 'EL1' });
-      // A checkbox option recording terms from two vocabularies
-      await db.collection(eventsTable).insertOne({ event_value: 'CTD', event_options: [{ event_option_name: 'gear', event_option_value: 'a;b', event_option_notation: `${el1.notation};${used.notation}` }] });
+      // Recorded second in a checkbox option, behind a term that's not removed
+      await db.collection(eventsTable).insertOne({ event_value: 'CTD', event_options: [{ event_option_name: 'gear', event_option_value: 'a;b', event_option_notation: `SDN:L22::KEPT;${used.notation}` }] });
+      await db.collection(eventsTable).insertOne({ event_value: 'CTD', event_options: [{ event_option_name: 'action', event_option_value: 'a', event_option_notation: el1.notation }] });
 
       let res = await request('DELETE', '/vocabularies/L22', adminJwt);
       expect(res.statusCode).to.equal(200);
