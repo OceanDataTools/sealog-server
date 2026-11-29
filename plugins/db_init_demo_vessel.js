@@ -7,43 +7,15 @@ const {
 } = require('../config/db_constants');
 
 const { filePreProcessor } = require('../lib/utils');
+const { currentCruise } = require('../lib/demo');
 const { ensureCollectionIndexes } = require('../lib/db_indexes');
 const { sequenceCountersTable, sequencesTable } = require('../lib/sequences');
 const { setVisibility } = require('../lib/vocabularies');
 const DemoSequences = require('../demo/demo_sequences.json');
 const DemoVocabularies = require('../demo/demo_vocabularies.json');
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-// FKt230303 ended in 2023, and per-cruise sequences reject events outside a
-// cruise, so the demo also has a cruise in progress: 30 days from the start
-// of the day the database is reset
-const currentCruise = () => {
-
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
-
-  return {
-    cruise_id: 'FKt-DEMO',
-    start_ts: start,
-    stop_ts: new Date(start.getTime() + (30 * DAY_MS) - 1000),
-    cruise_location: 'Demo',
-    cruise_tags: [],
-    cruise_hidden: false,
-    cruise_additional_meta: {
-      cruise_name: 'Sealog Demo Cruise',
-      cruise_vessel: 'R/V Falkor (too)',
-      cruise_pi: 'Demo PI',
-      cruise_departure_location: 'San Juan, PR',
-      cruise_arrival_location: 'San Juan, PR',
-      cruise_description: 'A cruise in progress for logging events in the demo. It restarts whenever the demo database is reset.',
-      cruise_files: []
-    }
-  };
-};
-
 exports.plugin = {
-  name: 'db_init_demo_vehicle',
+  name: 'db_init_demo_vessel',
   dependencies: ['hapi-mongodb'],
   register: async (server, options) => {
 

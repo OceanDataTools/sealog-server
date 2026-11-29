@@ -9,6 +9,7 @@ const { ObjectId } = require('mongodb');
 const SECRET = require('../config/secret');
 const ServerSettings = require('../config/server_settings');
 const { usersTable, eventsTable, eventAuxDataTable } = require('../config/db_constants');
+const { buildEventCSVHeaders } = require('../lib/utils');
 
 describe('Events API', () => {
   let server;
@@ -116,6 +117,164 @@ describe('Events API', () => {
       expect(res.statusCode).to.equal(404);
       // expect(res.result).to.be.an.array();
       // expect(res.result.length).to.equal(0);
+    });
+  });
+
+  // ───────────────────────────────────────────────
+  // CSV column order
+  // ───────────────────────────────────────────────
+  describe('CSV column order', () => {
+    const fixed = ['id', 'ts', 'event_value', 'event_author', 'event_free_text'];
+    const flatEvent = {
+      id: '1', ts: '2024-01-01T12:00:00.000Z', event_value: 'SAMPLE', event_author: 'logger', event_free_text: '',
+      'event_option.type': 'HFS',
+      'event_option.station': 'Kane FZ',
+      'event_option.sample_id': 'S0492_Sample_001',
+      'event_option.sample_id.sequence': 'sample_id',
+      'event_option.storage_location': 'Bag 1',
+      'event_option.storage_location.notation': 'CV:SAMPLLOC::BAG-1',
+      'event_option.sub_type': 'Seawater',
+      'event_option.sub_type_2': 'Diffuse',
+      'event_option.types': 'other',
+      'vehicleRealtimeNavData.depth_value': '1000',
+      'vehicleRealtimeNavData.depth_uom': 'm',
+      'vehicleRealtimeNavData.depth_2_value': '1001',
+      'vehicleRealtimeNavData.depth_2_uom': 'm',
+      'vehicleRealtimeNavData.heading_value': '90',
+      'vehicleRealtimeNavData.heading_uom': 'deg',
+      'framegrabber.filename_value': 'a.jpg',
+      'framegrabber.filename_uom': ''
+    };
+
+    const unordered = [
+      'event_option.sample_id', 'event_option.sample_id.sequence', 'event_option.station',
+      'event_option.storage_location', 'event_option.storage_location.notation',
+      'event_option.sub_type', 'event_option.sub_type_2', 'event_option.type', 'event_option.types',
+      'framegrabber.filename_uom', 'framegrabber.filename_value',
+      'vehicleRealtimeNavData.depth_2_uom', 'vehicleRealtimeNavData.depth_2_value',
+      'vehicleRealtimeNavData.depth_uom', 'vehicleRealtimeNavData.depth_value',
+      'vehicleRealtimeNavData.heading_uom', 'vehicleRealtimeNavData.heading_value'
+    ];
+
+    it('sorts options, then aux data, alphabetically without an order', () => {
+      expect(buildEventCSVHeaders([flatEvent], [])).to.equal([...fixed, ...unordered]);
+    });
+
+    it('puts listed columns first, with their notation, sequence and repeat columns', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['event_option.type', 'event_option.sub_type', 'event_option.sample_id', 'event_option.storage_location']);
+
+      const listed = [
+        'event_option.type',
+        'event_option.sub_type', 'event_option.sub_type_2',
+        'event_option.sample_id', 'event_option.sample_id.sequence',
+        'event_option.storage_location', 'event_option.storage_location.notation'
+      ];
+      expect(headers).to.equal([...fixed, ...listed, ...unordered.filter((header) => !listed.includes(header))]);
+    });
+
+    it('matches aux data values by name and columns by prefix', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['vehicleRealtimeNavData.depth', 'framegrabber.*', 'event_option.station']);
+
+      const listed = [
+        'vehicleRealtimeNavData.depth_2_uom', 'vehicleRealtimeNavData.depth_2_value',
+        'vehicleRealtimeNavData.depth_uom', 'vehicleRealtimeNavData.depth_value',
+        'framegrabber.filename_uom', 'framegrabber.filename_value',
+        'event_option.station'
+      ];
+      expect(headers).to.equal([...fixed, ...listed, ...unordered.filter((header) => !listed.includes(header))]);
+    });
+
+    it('ignores entries matching no column and lists a column once', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['event_option.missing', 'event_option.*', 'event_option.type']);
+
+      expect(headers).to.equal([...fixed, ...unordered]);
+    });
+
+    it('matches * anywhere in an entry', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['*.depth*_value', 'event_option.*.notation']);
+
+      const listed = [
+        'vehicleRealtimeNavData.depth_2_value', 'vehicleRealtimeNavData.depth_value',
+        'event_option.storage_location.notation'
+      ];
+      expect(headers).to.equal([...fixed, ...listed, ...unordered.filter((header) => !listed.includes(header))]);
+    });
+
+    it('treats the rest of an entry with * literally', () => {
+      expect(buildEventCSVHeaders([flatEvent], ['event_option.sample_id.*'])).to.equal(buildEventCSVHeaders([flatEvent], ['event_option.sample_id.sequence']));
+      expect(buildEventCSVHeaders([flatEvent], [], ['event_option.sub_type(_2)?*'])).to.equal([...fixed, ...unordered]);
+    });
+
+    it('leaves out excluded columns, matched like ordered ones', () => {
+      const headers = buildEventCSVHeaders([flatEvent], [], ['*_uom', 'event_option.*.notation', 'event_option.sample_id', 'event_author']);
+
+      expect(headers).to.equal([
+        'id', 'ts', 'event_value', 'event_free_text',
+        'event_option.station', 'event_option.storage_location',
+        'event_option.sub_type', 'event_option.sub_type_2', 'event_option.type', 'event_option.types',
+        'framegrabber.filename_value',
+        'vehicleRealtimeNavData.depth_2_value', 'vehicleRealtimeNavData.depth_value',
+        'vehicleRealtimeNavData.heading_value'
+      ]);
+    });
+
+    it('leaves out excluded columns that are also ordered', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['event_option.type', 'vehicleRealtimeNavData.depth'], ['vehicleRealtimeNavData.depth_2*']);
+
+      expect(headers.slice(5, 8)).to.equal(['event_option.type', 'vehicleRealtimeNavData.depth_uom', 'vehicleRealtimeNavData.depth_value']);
+      expect(headers).to.not.include('vehicleRealtimeNavData.depth_2_value');
+    });
+
+    it('keeps the cruise and lowering columns after id', () => {
+      const headers = buildEventCSVHeaders([{ ...flatEvent, cruise_id: 'FKt230303', lowering_id: 'S0492' }], ['event_option.type']);
+
+      expect(headers.slice(0, 8)).to.equal(['id', 'cruise_id', 'lowering_id', 'ts', 'event_value', 'event_author', 'event_free_text', 'event_option.type']);
+    });
+
+    describe('csvColumnOrder and csvColumnExclude settings', () => {
+      const originalOrder = ServerSettings.csvColumnOrder;
+      const originalExclude = ServerSettings.csvColumnExclude;
+
+      afterEach(() => {
+        ServerSettings.csvColumnOrder = originalOrder;
+        ServerSettings.csvColumnExclude = originalExclude;
+      });
+
+      const exportCsv = async () => {
+
+        await db.collection(eventsTable).updateOne({ _id: testEvent._id }, { $set: { event_options: [
+          { event_option_name: 'station', event_option_value: 'Kane FZ' },
+          { event_option_name: 'type', event_option_value: 'HFS' }
+        ] } });
+
+        const res = await server.inject({
+          method: 'GET',
+          url: '/sealog-server/api/v1/event_exports?format=csv',
+          headers: { Authorization: 'Bearer ' + loggerJwt }
+        });
+
+        expect(res.statusCode).to.equal(200);
+        return res.payload.split('\n')[0].replace(/"/g, '').split(',');
+      };
+
+      it('orders export columns by the setting', async () => {
+        ServerSettings.csvColumnOrder = ['testSource.lat', 'event_option.type'];
+
+        expect((await exportCsv()).slice(5)).to.equal(['testSource.lat_uom', 'testSource.lat_value', 'event_option.type', 'event_option.station']);
+      });
+
+      it('leaves out export columns by the setting', async () => {
+        ServerSettings.csvColumnExclude = ['*_uom', 'event_author'];
+
+        expect(await exportCsv()).to.equal(['id', 'ts', 'event_value', 'event_free_text', 'event_option.station', 'event_option.type', 'testSource.lat_value']);
+      });
+
+      it('leaves export columns unchanged without the settings', async () => {
+        delete ServerSettings.csvColumnOrder;
+        delete ServerSettings.csvColumnExclude;
+
+        expect((await exportCsv()).slice(5)).to.equal(['event_option.station', 'event_option.type', 'testSource.lat_uom', 'testSource.lat_value']);
+      });
     });
   });
 

@@ -4,6 +4,13 @@
 # variable is missing from it, the fallback after ':-' is used instead.
 # SEALOG_SERVER_SECRET has no fallback, so it must be set via .env or the
 # shell environment.
+#
+# The same .env is also passed to the container at runtime (env_file
+# below), so every setting in .env.dist reaches the server, including ones
+# not listed under environment. The entries under environment take
+# precedence. The image itself never contains .env (see .dockerignore), so
+# changing a setting only needs `docker compose up -d`, not a rebuild.
+# Optional env_file entries need Docker Compose 2.24 or later.
 services:
   sealog-server:
     build:
@@ -11,6 +18,9 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - mongo
+    env_file:
+      - path: .env
+        required: false
     environment:
       - SEALOG_SERVER_PORT=${SEALOG_SERVER_PORT:-8000}
       - SEALOG_SERVER_FILEPATH_ROOT=${SEALOG_SERVER_FILEPATH_ROOT:-/data/sealog-files}
@@ -21,6 +31,9 @@ services:
       - SEALOG_SERVER_DISABLE_REGISTERING_USERS=${SEALOG_SERVER_DISABLE_REGISTERING_USERS:-false}
       - SEALOG_SERVER_USE_ACCESS_CONTROL=${SEALOG_SERVER_USE_ACCESS_CONTROL:-false}
       - SEALOG_SERVER_ALLOW_FUTURE_EVENTS=${SEALOG_SERVER_ALLOW_FUTURE_EVENTS:-false}
+      # CSV export columns placed first and left out, comma-separated (see config/server_settings.js)
+      - SEALOG_SERVER_CSV_COLUMN_ORDER=${SEALOG_SERVER_CSV_COLUMN_ORDER:-}
+      - SEALOG_SERVER_CSV_COLUMN_EXCLUDE=${SEALOG_SERVER_CSV_COLUMN_EXCLUDE:-}
       - SEALOG_SERVER_RECAPTCHA_SECRET=${SEALOG_SERVER_RECAPTCHA_SECRET:-}
 
       # Gmail OAuth2 email integration is enabled when all three are set

@@ -216,7 +216,13 @@ describe('Vocabulary IDs on event options', () => {
 
     const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Gear Used', event_option_value: 'N200 - Kemp et al. (1929); Marr (1938);Rosette' }] });
 
-    expect(await notations(res.result.insertedId)).to.equal(['gear_used=SDN:L05::30;SDN:L05::999']);
+    expect(await notations(res.result.insertedId)).to.equal(['gear_used=SDN:L05::999;SDN:L05::30']);
+  });
+
+  it('records checkbox notations in the order of the values, not the template', async () => {
+    const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Gear Used', event_option_value: 'Altimeter;Rosette' }] });
+
+    expect(await notations(res.result.insertedId)).to.equal(['gear_used=SDN:L05::379;SDN:L05::30']);
   });
 
   it('maps by the template the event names when templates with the same event_value disagree', async () => {
@@ -285,6 +291,13 @@ describe('Vocabulary IDs on event options', () => {
 
       res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Notes', event_option_value: 'x', event_option_notation: 'not a notation' }] });
       expect(res.statusCode).to.equal(400);
+    });
+
+    it('rejects an option whose notations are from more than one vocabulary', async () => {
+      const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Gear Used', event_option_value: 'Rosette;InWater', event_option_notation: 'SDN:L05::30;SDN:EL1::act16' }] });
+
+      expect(res.statusCode).to.equal(400);
+      expect(res.result.message).to.equal('Option "gear_used": its notations are from more than one vocabulary (L05, EL1)');
     });
 
     it('accepts hidden and deprecated terms', async () => {

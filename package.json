@@ -1,6 +1,6 @@
 {
   "name": "sealog-server",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "license": "MIT",
   "description": "Sealog event-logging server",
   "bugs": {
@@ -60,7 +60,6 @@
     "node-mailjet": "^6.0.11",
     "nodemailer": "^10.6.1",
     "nodemailer-mailgun-transport": "^2.1.5",
-    "nodemon": "^3.1.14",
     "pino-pretty": "^13.2.0",
     "read-pkg": "^10.1.0",
     "tmp": "^0.2.7"
@@ -73,6 +72,7 @@
     "eslint": "^8.57.1",
     "eslint-plugin-import": "^2.32.0",
     "husky": "^9.1.7",
+    "nodemon": "^3.1.14",
     "npm-run-all": "^4.1.5",
     "prettier": "^3.10.1"
   }
