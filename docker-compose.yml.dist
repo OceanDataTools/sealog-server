@@ -21,6 +21,8 @@ services:
       - SEALOG_SERVER_DISABLE_REGISTERING_USERS=${SEALOG_SERVER_DISABLE_REGISTERING_USERS:-false}
       - SEALOG_SERVER_USE_ACCESS_CONTROL=${SEALOG_SERVER_USE_ACCESS_CONTROL:-false}
       - SEALOG_SERVER_ALLOW_FUTURE_EVENTS=${SEALOG_SERVER_ALLOW_FUTURE_EVENTS:-false}
+      # CSV export columns placed first, comma-separated (see config/server_settings.js)
+      - SEALOG_SERVER_CSV_COLUMN_ORDER=${SEALOG_SERVER_CSV_COLUMN_ORDER:-}
       - SEALOG_SERVER_RECAPTCHA_SECRET=${SEALOG_SERVER_RECAPTCHA_SECRET:-}
 
       # Gmail OAuth2 email integration is enabled when all three are set

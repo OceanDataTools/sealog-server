@@ -88,6 +88,11 @@ Set the `FILEPATH_ROOT` location in the `./config/server_settings.js` file to me
 
 By default the server rejects events created or updated with a timestamp later than the current server time. To allow future-dated events, set `allowFutureEvents` to `true` in `./config/server_settings.js` or set the `SEALOG_SERVER_ALLOW_FUTURE_EVENTS` environment variable to `true`.
 
+CSV exports list `id`, `cruise_id`, `lowering_id`, `ts`, `event_value`, `event_author` and `event_free_text` first, then the event options and the aux data, each alphabetically. To put chosen columns first, list them in `csvColumnOrder` in `./config/server_settings.js`, or in the `SEALOG_SERVER_CSV_COLUMN_ORDER` environment variable (comma-separated). Entries are CSV header names, e.g. `event_option.type,event_option.sub_type,event_option.sample_id,vehicleRealtimeNavData.*`:
+- an option entry also brings its `.notation` and `.sequence` columns;
+- an aux data entry (`vehicleRealtimeNavData.depth`) brings its `_value` and `_uom` columns;
+- a trailing `*` matches every column starting with the text before it.
+
 Create a secret JWT encryption key and save it to the `./config/secret.js` file.  Create the key by running the following command:
 ```
 node -e "console.log(require('crypto').randomBytes(256).toString('base64'));"
