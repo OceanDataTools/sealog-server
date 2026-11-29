@@ -190,17 +190,54 @@ describe('Events API', () => {
       expect(headers).to.equal([...fixed, ...unordered]);
     });
 
+    it('matches * anywhere in an entry', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['*.depth*_value', 'event_option.*.notation']);
+
+      const listed = [
+        'vehicleRealtimeNavData.depth_2_value', 'vehicleRealtimeNavData.depth_value',
+        'event_option.storage_location.notation'
+      ];
+      expect(headers).to.equal([...fixed, ...listed, ...unordered.filter((header) => !listed.includes(header))]);
+    });
+
+    it('treats the rest of an entry with * literally', () => {
+      expect(buildEventCSVHeaders([flatEvent], ['event_option.sample_id.*'])).to.equal(buildEventCSVHeaders([flatEvent], ['event_option.sample_id.sequence']));
+      expect(buildEventCSVHeaders([flatEvent], [], ['event_option.sub_type(_2)?*'])).to.equal([...fixed, ...unordered]);
+    });
+
+    it('leaves out excluded columns, matched like ordered ones', () => {
+      const headers = buildEventCSVHeaders([flatEvent], [], ['*_uom', 'event_option.*.notation', 'event_option.sample_id', 'event_author']);
+
+      expect(headers).to.equal([
+        'id', 'ts', 'event_value', 'event_free_text',
+        'event_option.station', 'event_option.storage_location',
+        'event_option.sub_type', 'event_option.sub_type_2', 'event_option.type', 'event_option.types',
+        'framegrabber.filename_value',
+        'vehicleRealtimeNavData.depth_2_value', 'vehicleRealtimeNavData.depth_value',
+        'vehicleRealtimeNavData.heading_value'
+      ]);
+    });
+
+    it('leaves out excluded columns that are also ordered', () => {
+      const headers = buildEventCSVHeaders([flatEvent], ['event_option.type', 'vehicleRealtimeNavData.depth'], ['vehicleRealtimeNavData.depth_2*']);
+
+      expect(headers.slice(5, 8)).to.equal(['event_option.type', 'vehicleRealtimeNavData.depth_uom', 'vehicleRealtimeNavData.depth_value']);
+      expect(headers).to.not.include('vehicleRealtimeNavData.depth_2_value');
+    });
+
     it('keeps the cruise and lowering columns after id', () => {
       const headers = buildEventCSVHeaders([{ ...flatEvent, cruise_id: 'FKt230303', lowering_id: 'S0492' }], ['event_option.type']);
 
       expect(headers.slice(0, 8)).to.equal(['id', 'cruise_id', 'lowering_id', 'ts', 'event_value', 'event_author', 'event_free_text', 'event_option.type']);
     });
 
-    describe('csvColumnOrder setting', () => {
+    describe('csvColumnOrder and csvColumnExclude settings', () => {
       const originalOrder = ServerSettings.csvColumnOrder;
+      const originalExclude = ServerSettings.csvColumnExclude;
 
       afterEach(() => {
         ServerSettings.csvColumnOrder = originalOrder;
+        ServerSettings.csvColumnExclude = originalExclude;
       });
 
       const exportCsv = async () => {
@@ -226,8 +263,15 @@ describe('Events API', () => {
         expect((await exportCsv()).slice(5)).to.equal(['testSource.lat_uom', 'testSource.lat_value', 'event_option.type', 'event_option.station']);
       });
 
-      it('leaves export columns unchanged without the setting', async () => {
+      it('leaves out export columns by the setting', async () => {
+        ServerSettings.csvColumnExclude = ['*_uom', 'event_author'];
+
+        expect(await exportCsv()).to.equal(['id', 'ts', 'event_value', 'event_free_text', 'event_option.station', 'event_option.type', 'testSource.lat_value']);
+      });
+
+      it('leaves export columns unchanged without the settings', async () => {
         delete ServerSettings.csvColumnOrder;
+        delete ServerSettings.csvColumnExclude;
 
         expect((await exportCsv()).slice(5)).to.equal(['event_option.station', 'event_option.type', 'testSource.lat_uom', 'testSource.lat_value']);
       });

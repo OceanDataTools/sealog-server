@@ -91,7 +91,9 @@ By default the server rejects events created or updated with a timestamp later t
 CSV exports list `id`, `cruise_id`, `lowering_id`, `ts`, `event_value`, `event_author` and `event_free_text` first, then the event options and the aux data, each alphabetically. To put chosen columns first, list them in `csvColumnOrder` in `./config/server_settings.js`, or in the `SEALOG_SERVER_CSV_COLUMN_ORDER` environment variable (comma-separated). Entries are CSV header names, e.g. `event_option.type,event_option.sub_type,event_option.sample_id,vehicleRealtimeNavData.*`:
 - an option entry also brings its `.notation` and `.sequence` columns;
 - an aux data entry (`vehicleRealtimeNavData.depth`) brings its `_value` and `_uom` columns;
-- a trailing `*` matches every column starting with the text before it.
+- `*` stands for any text, e.g. `vehicleRealtimeNavData.*` for one source's columns or `*.heading_value` for heading from every source.
+
+To leave columns out of CSV exports, list them the same way in `csvColumnExclude`, or in the `SEALOG_SERVER_CSV_COLUMN_EXCLUDE` environment variable, e.g. `*_uom,event_option.*.notation` to drop every aux data unit column and every vocabulary notation column. The fixed columns can be left out too (`event_author`). JSON exports aren't affected.
 
 Create a secret JWT encryption key and save it to the `./config/secret.js` file.  Create the key by running the following command:
 ```
