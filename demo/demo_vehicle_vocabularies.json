@@ -258,6 +258,83 @@
         "broader": []
       },
       {
+        "id": "PISTON-1",
+        "notation": "CV:SAMPLLOC::PISTON-1",
+        "uri": "",
+        "prefLabel": "Piston 1",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PISTON-2",
+        "notation": "CV:SAMPLLOC::PISTON-2",
+        "uri": "",
+        "prefLabel": "Piston 2",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PISTON-3",
+        "notation": "CV:SAMPLLOC::PISTON-3",
+        "uri": "",
+        "prefLabel": "Piston 3",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PISTON-4",
+        "notation": "CV:SAMPLLOC::PISTON-4",
+        "uri": "",
+        "prefLabel": "Piston 4",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PISTON-5",
+        "notation": "CV:SAMPLLOC::PISTON-5",
+        "uri": "",
+        "prefLabel": "Piston 5",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PISTON-6",
+        "notation": "CV:SAMPLLOC::PISTON-6",
+        "uri": "",
+        "prefLabel": "Piston 6",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
+        "id": "PISTON-7",
+        "notation": "CV:SAMPLLOC::PISTON-7",
+        "uri": "",
+        "prefLabel": "Piston 7",
+        "altLabel": "",
+        "definition": "",
+        "deprecated": false,
+        "replacedBy": [],
+        "broader": []
+      },
+      {
         "id": "PORT-QUIVER-1-PQ1",
         "notation": "CV:SAMPLLOC::PORT-QUIVER-1-PQ1",
         "uri": "",

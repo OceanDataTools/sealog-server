@@ -1402,7 +1402,14 @@
             "BAG-4",
             "BAG-3",
             "BAG-2",
-            "BAG-1"
+            "BAG-1",
+            "PISTON-1",
+            "PISTON-2",
+            "PISTON-3",
+            "PISTON-4",
+            "PISTON-5",
+            "PISTON-6",
+            "PISTON-7"
           ]
         },
         "event_option_default_value": ""
