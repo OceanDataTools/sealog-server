@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Features
 
 * CSV exports can put chosen columns first: list them in the `csvColumnOrder` server setting (env `SEALOG_SERVER_CSV_COLUMN_ORDER`, comma-separated). An option brings its notation and sequence columns, an aux data value its `_value` and `_uom` columns, and a trailing `*` matches a prefix. Unlisted columns keep their order, and the default (empty) leaves exports unchanged (#229)
+* CSV exports can leave columns out: list them in the `csvColumnExclude` server setting (env `SEALOG_SERVER_CSV_COLUMN_EXCLUDE`), matched like `csvColumnOrder` entries. In both settings `*` now stands for any text anywhere in an entry, e.g. `*_uom` for every aux data unit column or `event_option.*.notation` for every vocabulary notation column (#234)
 * Vehicle demo: the demo site's current templates, lowering-scoped sample and marker ID sequences, a `SAMPLLOC` local vocabulary and L22 term visibility, and a cruise and lowering in progress (restarted on each reset). The S0492 dive's events are converted to the current templates (#226, #227, #228)
 
 ### Changed
@@ -15,7 +16,7 @@ All notable changes to this project will be documented in this file.
 
 ### Upgrade Notes
 
-* Add `csvColumnOrder` to an existing `config/server_settings.js` to use it (see `server_settings.js.dist`); without it, exports are unchanged
+* Add `csvColumnOrder` and `csvColumnExclude` to an existing `config/server_settings.js` to use them (see `server_settings.js.dist`); without them, exports are unchanged
 * Docker installs with a `docker-compose.yml` copied from an earlier `docker-compose.yml.dist`: add its `env_file` block (needs Docker Compose 2.24+) and copy `.dockerignore` before rebuilding. Settings that are only in `.env`, such as the vocabulary settings, otherwise no longer reach the server once the image stops containing `.env`
 
 ## 2.6.0 (2026-11-29)
