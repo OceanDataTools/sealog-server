@@ -927,11 +927,13 @@ describe('Vocabularies API', () => {
       const options = DemoVesselEvents.flatMap((event) => event.event_options || []).filter((option) => option.event_option_notation);
       expect(options.length).to.be.above(0);
 
+      // Checkbox values and their notations are joined with ';'
+      const notations = [...new Set(options.flatMap((option) => option.event_option_notation.split(';')))];
+      const terms = await db.collection(vocabularyTermsTable).find({ notation: { $in: notations } }).toArray();
+      const labelOf = new Map(terms.map((term) => [term.notation, term.prefLabel]));
+
       for (const option of options) {
-        // Checkbox values and their notations are joined with ';'
-        const notations = option.event_option_notation.split(';');
-        const terms = await db.collection(vocabularyTermsTable).find({ notation: { $in: notations } }).toArray();
-        const labels = notations.map((notation) => (terms.find((term) => term.notation === notation) || {}).prefLabel);
+        const labels = option.event_option_notation.split(';').map((notation) => labelOf.get(notation));
         expect(labels.join(';'), option.event_option_notation).to.equal(option.event_option_value);
       }
     });

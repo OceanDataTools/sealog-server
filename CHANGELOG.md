@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 * CSV exports can put chosen columns first: list them in the `csvColumnOrder` server setting (env `SEALOG_SERVER_CSV_COLUMN_ORDER`, comma-separated). An option brings its notation and sequence columns, an aux data value its `_value` and `_uom` columns, and a trailing `*` matches a prefix. Unlisted columns keep their order, and the default (empty) leaves exports unchanged (#229)
 * CSV exports can leave columns out: list them in the `csvColumnExclude` server setting (env `SEALOG_SERVER_CSV_COLUMN_EXCLUDE`), matched like `csvColumnOrder` entries. In both settings `*` now stands for any text anywhere in an entry, e.g. `*_uom` for every aux data unit column or `event_option.*.notation` for every vocabulary notation column (#234)
 * Vehicle demo: the demo site's current templates, lowering-scoped sample and marker ID sequences, a `SAMPLLOC` local vocabulary and L22 term visibility, and a cruise and lowering in progress (restarted on each reset). The S0492 dive's events are converted to the current templates (#226, #227, #228)
+* Vessel demo: the FKt230303 cruise's events are converted to the current templates, with CTD cast, tow-yo and AUV dive IDs, vocabulary notations and the ship's sonar and POSMV L22 terms (shown in the demo's L22 list and offered by the sonar templates). The USBL template gains Spar Deployed and Spar Recovered actions
 
 ### Changed
 
