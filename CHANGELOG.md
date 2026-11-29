@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+* Refreshing, importing or deleting vocabularies finds the terms events record by an anchored prefix per vocabulary, a range of the notation index, instead of scanning every event's notations. Events can no longer send one option notations from more than one vocabulary (`400`); the server never recorded such options itself (#184)
 * Docker: `.env` is no longer copied into the image. A new `.dockerignore` also leaves out the host's `node_modules`, `venv`, `.git` and `sealog-files`. `docker-compose.yml.dist` passes `.env` to the container with an optional `env_file`, so every `.env.dist` setting reaches the server, including the vocabulary, database name and mail settings it didn't list; changing one needs a restart, not a rebuild (#230)
 
 ### Fixes
@@ -21,6 +22,7 @@ All notable changes to this project will be documented in this file.
 
 ### Upgrade Notes
 
+* An option whose notations mix vocabularies (only possible by sending notations through the API before this version) is found by its first notation's vocabulary only. A term recorded later in such an option could be deleted rather than deprecated when its vocabulary is refreshed or deleted (#184)
 * Add `csvColumnOrder` and `csvColumnExclude` to an existing `config/server_settings.js` to use them (see `server_settings.js.dist`); without them, exports are unchanged
 * Docker installs with a `docker-compose.yml` copied from an earlier `docker-compose.yml.dist`: add its `env_file` block (needs Docker Compose 2.24+) and copy `.dockerignore` before rebuilding. Settings that are only in `.env`, such as the vocabulary settings, otherwise no longer reach the server once the image stops containing `.env`
 

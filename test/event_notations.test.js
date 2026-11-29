@@ -293,6 +293,13 @@ describe('Vocabulary IDs on event options', () => {
       expect(res.statusCode).to.equal(400);
     });
 
+    it('rejects an option whose notations are from more than one vocabulary', async () => {
+      const res = await createEvent({ event_value: 'CTD', event_options: [{ event_option_name: 'Gear Used', event_option_value: 'Rosette;InWater', event_option_notation: 'SDN:L05::30;SDN:EL1::act16' }] });
+
+      expect(res.statusCode).to.equal(400);
+      expect(res.result.message).to.equal('Option "gear_used": its notations are from more than one vocabulary (L05, EL1)');
+    });
+
     it('accepts hidden and deprecated terms', async () => {
       await db.collection(vocabularyTermsTable).updateOne({ collection: 'EL1', id: 'act7' }, { $set: { deprecated: true } });
       await db.collection(vocabulariesTable).updateOne({ collection: 'EL1' }, { $set: { visibility: { mode: 'hide_listed', terms: ['act16'] } } });
