@@ -1,0 +1,13 @@
+# Settings and secrets are passed to the container at runtime (env_file in
+# docker-compose.yml.dist), never built into the image
+.env
+
+# Installed in the image by npm install; the host's copy may be built for
+# another platform
+node_modules
+
+# Host-only files
+.git
+venv
+misc/venv
+sealog-files
