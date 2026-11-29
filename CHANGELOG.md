@@ -9,9 +9,14 @@ All notable changes to this project will be documented in this file.
 * CSV exports can put chosen columns first: list them in the `csvColumnOrder` server setting (env `SEALOG_SERVER_CSV_COLUMN_ORDER`, comma-separated). An option brings its notation and sequence columns, an aux data value its `_value` and `_uom` columns, and a trailing `*` matches a prefix. Unlisted columns keep their order, and the default (empty) leaves exports unchanged (#229)
 * Vehicle demo: the demo site's current templates, lowering-scoped sample and marker ID sequences, a `SAMPLLOC` local vocabulary and L22 term visibility, and a cruise and lowering in progress (restarted on each reset). The S0492 dive's events are converted to the current templates (#226, #227, #228)
 
+### Changed
+
+* Docker: `.env` is no longer copied into the image. A new `.dockerignore` also leaves out the host's `node_modules`, `venv`, `.git` and `sealog-files`. `docker-compose.yml.dist` passes `.env` to the container with an optional `env_file`, so every `.env.dist` setting reaches the server, including the vocabulary, database name and mail settings it didn't list; changing one needs a restart, not a rebuild (#230)
+
 ### Upgrade Notes
 
 * Add `csvColumnOrder` to an existing `config/server_settings.js` to use it (see `server_settings.js.dist`); without it, exports are unchanged
+* Docker installs with a `docker-compose.yml` copied from an earlier `docker-compose.yml.dist`: add its `env_file` block (needs Docker Compose 2.24+) and copy `.dockerignore` before rebuilding. Settings that are only in `.env`, such as the vocabulary settings, otherwise no longer reach the server once the image stops containing `.env`
 
 ## 2.6.0 (2026-11-29)
 
