@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Features
+
+* CSV exports can put chosen columns first: list them in the `csvColumnOrder` server setting (env `SEALOG_SERVER_CSV_COLUMN_ORDER`, comma-separated). An option brings its notation and sequence columns, an aux data value its `_value` and `_uom` columns, and a trailing `*` matches a prefix. Unlisted columns keep their order, and the default (empty) leaves exports unchanged (#229)
+* Vehicle demo: the demo site's current templates, lowering-scoped sample and marker ID sequences, a `SAMPLLOC` local vocabulary and L22 term visibility, and a cruise and lowering in progress (restarted on each reset). The S0492 dive's events are converted to the current templates (#226, #227, #228)
+
+### Upgrade Notes
+
+* Add `csvColumnOrder` to an existing `config/server_settings.js` to use it (see `server_settings.js.dist`); without it, exports are unchanged
+
 ## 2.6.0 (2026-11-29)
 
 ### Features
