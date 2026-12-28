@@ -26,6 +26,9 @@ Please refer to the [Sealog Server's RESTful API](<https://sealog-vehicle.oceand
 
 ![Sealog Server's RESTful API](/docs/sealog-swagger-screenshot.png)
 
+## User roles
+[User roles](./docs/user-roles.md) describes what each role is for, and which cruise and lowering fields cruise managers can edit.
+
 ## Installation
 
 For Sealog Server installation instruction please look at [INSTALL.md](https://github.com/oceandatatools/sealog-server/blob/master/INSTALL.md).

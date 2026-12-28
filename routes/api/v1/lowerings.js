@@ -5,15 +5,17 @@ const Path = require('path');
 const { AsyncParser } = require('@json2csv/node');
 const Deepcopy = require('deepcopy');
 
-const {
-  loweringPath,
-  useAccessControl
-} = require('../../../config/server_settings');
+// useAccessControl is read at request time in the permissions route so it can be toggled in tests
+const ServerSettings = require('../../../config/server_settings');
+
+const { loweringPath, useAccessControl } = ServerSettings;
 
 const {
   accessQuery,
   canAccess,
-  isAdmin
+  canEdit,
+  isAdmin,
+  limitUpdate
 } = require('../../../lib/access_control');
 
 const {
@@ -751,6 +753,15 @@ exports.plugin = {
             return Boom.unauthorized('User not authorized to edit this lowering');
           }
 
+          if (!await canEdit(db, result, 'lowering', request)) {
+            return Boom.forbidden('Only admins can edit lowerings outside the cruise in progress');
+          }
+
+          const refused = limitUpdate(result, lowering, 'lowering', request);
+          if (refused.length) {
+            return Boom.forbidden('Only admins can change: ' + refused.join(', '));
+          }
+
           // if a start date and/or stop date is provided, ensure the new date works with the existing date
           if (lowering.start_ts && lowering.stop_ts && (lowering.start_ts >= lowering.stop_ts)) {
             return Boom.badRequest('Start date must be older than stop date');
@@ -849,7 +860,7 @@ exports.plugin = {
         },
         description: 'Update a lowering record',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong> (location, description, files and tags only)</p>',
         tags: ['lowerings','api']
       }
     });
@@ -860,8 +871,8 @@ exports.plugin = {
       path: '/lowerings/{id}/permissions',
       async handler(request, h) {
 
-        if ( !useAccessControl ) {
-          Boom.notFound();
+        if ( !ServerSettings.useAccessControl ) {
+          return Boom.notFound('Access control is not enabled on this server');
         }
 
         const db = request.mongo.db;
@@ -958,12 +969,12 @@ exports.plugin = {
       config: {
         auth: {
           strategy: 'jwt',
-          scope: ['admin', 'write_lowerings']
+          scope: ['admin']
         },
         validate: {
           headers: authorizationHeader,
           params: loweringParam,
-          payload: (useAccessControl) ? loweringUpdatePermissionsPayload : null,
+          payload: loweringUpdatePermissionsPayload,
           failAction: (request, h, err) => {
 
             throw Boom.badRequest(err.message);
@@ -973,7 +984,8 @@ exports.plugin = {
           status: { }
         },
         description: 'Update a lowering access permissions',
-        notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
+        notes: '<p>Returns 404 unless the server uses access control (useAccessControl).</p>\
+          <p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>',
         tags: ['lowerings','api']
       }
