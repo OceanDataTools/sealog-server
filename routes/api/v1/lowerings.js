@@ -14,7 +14,8 @@ const {
   canAccess,
   canEdit,
   isAdmin,
-  limitUpdate
+  limitUpdate,
+  recordSubscription
 } = require('../../../lib/access_control');
 
 const {
@@ -112,8 +113,8 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newLowerings');
-    server.subscription('/ws/status/updateLowerings');
+    server.subscription('/ws/status/newLowerings', recordSubscription('lowering'));
+    server.subscription('/ws/status/updateLowerings', recordSubscription('lowering'));
 
     server.route({
       method: 'GET',

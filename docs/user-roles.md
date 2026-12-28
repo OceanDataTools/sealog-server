@@ -16,6 +16,14 @@ Cruise managers and template managers are typically visiting scientists who may 
 
 Only admins can create, edit and delete system event templates. Those marked admin-only are listed just for admins and power loggers.
 
+## Hidden cruises and lowerings
+
+Only admins can see a hidden cruise or lowering. With the `useAccessControl` setting on, so can the users on its access list.
+
+The same goes for the events logged during it, their aux data and exports, and live updates. An event during both a hidden cruise and a hidden lowering needs access to both. Others can still log events during a hidden cruise, but won't see them afterwards.
+
+Scripts that react to live events, such as those adding aux data, need the token of an admin or of a user on the access list.
+
 ## Editing cruises and lowerings
 
 | | Cruise managers can edit | Admins only |

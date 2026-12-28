@@ -2,7 +2,7 @@ const Boom = require('@hapi/boom');
 
 const THRESHOLD = 120; //seconds
 
-const { canAccess } = require('../../../lib/access_control');
+const { canAccess, canAccessEvent, eventSubscription, hiddenEventsQuery, publishAuxData } = require('../../../lib/access_control');
 
 const {
   eventAuxDataTable,
@@ -41,9 +41,9 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newEventAuxData');
-    server.subscription('/ws/status/updateEventAuxData');
-    server.subscription('/ws/status/deleteEventAuxData');
+    server.subscription('/ws/status/newEventAuxData', eventSubscription);
+    server.subscription('/ws/status/updateEventAuxData', eventSubscription);
+    server.subscription('/ws/status/deleteEventAuxData', eventSubscription);
 
     server.route({
       method: 'GET',
@@ -82,7 +82,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
-        const eventQuery = buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
+        const eventQuery = await buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
 
         try {
           const results = await db.collection(eventsTable).find(eventQuery, { _id: 1 }).sort( { ts: 1 } ).toArray();
@@ -183,7 +183,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
-        const eventQuery = buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
+        const eventQuery = await buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
 
         try {
           const results = await db.collection(eventsTable).find(eventQuery, { _id: 1 }).sort( { ts: 1 } ).toArray();
@@ -271,7 +271,7 @@ exports.plugin = {
             return Boom.badRequest('Cannot include param eventID when using author, value, freetext, fulltext, startTS or stopTS');
           }
 
-          const eventQuery = buildEventsQuery(request);
+          const eventQuery = await buildEventsQuery(request);
 
           try {
             const results = await db.collection(eventsTable).find(eventQuery, { _id: 1 }).sort( { ts: 1 } ).toArray();
@@ -352,6 +352,20 @@ exports.plugin = {
             }
           }
 
+          // Leave out the aux data of events the user may not access
+          const hiddenEvents = await hiddenEventsQuery(db, request);
+
+          if (hiddenEvents) {
+            try {
+              const requested = query.event_id ? { _id: query.event_id } : {};
+              const events = await db.collection(eventsTable).find({ ...requested, ...hiddenEvents }).project({ _id: 1 }).toArray();
+              query.$nor = [{ event_id: { $in: events.map(({ _id }) => _id) } }];
+            }
+            catch (err) {
+              return Boom.serverUnavailable('database error', err);
+            }
+          }
+
           // Limiting & Offset
           const limit = (request.query.limit) ? request.query.limit : 0;
           const offset = (request.query.offset) ? request.query.offset : 0;
@@ -410,6 +424,11 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
+          const event = await db.collection(eventsTable).findOne({ _id: result.event_id });
+          if (event && !await canAccessEvent(db, event, request)) {
+            return Boom.unauthorized('User not authorized to retrieve this event');
+          }
+
           const mod_result = _renameAndClearFields(result);
           return h.response(mod_result).code(200);
         }
@@ -466,7 +485,7 @@ exports.plugin = {
                   const updateResults = await db.collection(eventAuxDataTable).updateOne( { _id: event_aux_data._id }, { $set: event_aux_data } );
 
                   const updatedEventAuxData = _renameAndClearFields({ ...event_aux_data });
-                  server.publish('/ws/status/updateEventAuxData', updatedEventAuxData);
+                  await publishAuxData(server, '/ws/status/updateEventAuxData', updatedEventAuxData);
 
                   return h.response(updateResults).code(204);
                 }
@@ -515,7 +534,7 @@ exports.plugin = {
 
                   const diff = (new Date().getTime() - queryResult.ts.getTime()) / 1000;
                   if (Math.abs(Math.round(diff)) < THRESHOLD || THRESHOLD === 0) {
-                    server.publish('/ws/status/newEventAuxData', event_aux_data);
+                    await publishAuxData(server, '/ws/status/newEventAuxData', event_aux_data);
                   }
 
                   return h.response(insertResult).code(201);
@@ -528,7 +547,7 @@ exports.plugin = {
 
                       const updatedEventAuxData = await db.collection(eventAuxDataTable).findOne(query);
                       if (updatedEventAuxData) {
-                        server.publish('/ws/status/updateEventAuxData', _renameAndClearFields(updatedEventAuxData));
+                        await publishAuxData(server, '/ws/status/updateEventAuxData', _renameAndClearFields(updatedEventAuxData));
                       }
 
                       return h.response(updateResults).code(204);
@@ -550,7 +569,7 @@ exports.plugin = {
                   await db.collection(eventAuxDataTable).updateOne( query, { $set: event_aux_data } );
 
                   const updatedEventAuxData = _renameAndClearFields({ ...result, ...event_aux_data });
-                  server.publish('/ws/status/updateEventAuxData', updatedEventAuxData);
+                  await publishAuxData(server, '/ws/status/updateEventAuxData', updatedEventAuxData);
 
                   return h.response().code(204);
                 }
@@ -641,7 +660,7 @@ exports.plugin = {
           await db.collection(eventAuxDataTable).updateOne( query, { $set: event_aux_data } );
 
           const updatedEventAuxData = _renameAndClearFields({ ...result, ...event_aux_data });
-          server.publish('/ws/status/updateEventAuxData', updatedEventAuxData);
+          await publishAuxData(server, '/ws/status/updateEventAuxData', updatedEventAuxData);
 
           return h.response().code(204);
         }
@@ -702,7 +721,7 @@ exports.plugin = {
         try {
           await db.collection(eventAuxDataTable).deleteOne(query);
 
-          server.publish('/ws/status/deleteEventAuxData', _renameAndClearFields(auxData));
+          await publishAuxData(server, '/ws/status/deleteEventAuxData', _renameAndClearFields(auxData));
 
           return h.response().code(204);
         }

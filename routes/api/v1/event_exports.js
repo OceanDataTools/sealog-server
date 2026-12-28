@@ -9,7 +9,7 @@ const {
   showTemplateRefs
 } = require('../../../lib/utils');
 
-const { canAccess } = require('../../../lib/access_control');
+const { canAccess, canAccessEvent } = require('../../../lib/access_control');
 
 const {
   eventsTable,
@@ -75,7 +75,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        const query = buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
+        const query = await buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
         const offset = (request.query.offset) ? request.query.offset : 0;
 
         const lookup = {
@@ -213,7 +213,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        const query = buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
+        const query = await buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
         const offset = (request.query.offset) ? request.query.offset : 0;
 
         const lookup = {
@@ -352,7 +352,7 @@ exports.plugin = {
             return Boom.serverUnavailable('database error');
           }
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           query._id = { $in: eventIDs };
           const offset = (request.query.offset) ? request.query.offset : 0;
 
@@ -390,7 +390,7 @@ exports.plugin = {
         }
         else {
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           const offset = (request.query.offset) ? request.query.offset : 0;
 
           const lookup = {
@@ -492,6 +492,10 @@ exports.plugin = {
 
           if (results.length === 0) {
             return Boom.notFound('No records found');
+          }
+
+          if (!await canAccessEvent(db, results[0], request)) {
+            return Boom.unauthorized('User not authorized to retrieve this event');
           }
 
           results.forEach((doc) => _renameAndClearFields(doc, request.query.template_refs));
