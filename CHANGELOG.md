@@ -12,11 +12,13 @@ All notable changes to this project will be documented in this file.
 * With `useAccessControl` on, only admins and users on its access list can change a hidden cruise or lowering's access list (`PATCH /cruises/{id}/permissions`, `PATCH /lowerings/{id}/permissions`); any cruise manager could add themselves by ID (#262)
 * `GET /lowerings` and `GET /lowerings/bycruise/{id}` accept the `hidden` parameter, like `GET /cruises`; it was refused with a `400` (#263)
 * Hiding or un-hiding a cruise, or changing its access list, with `PATCH /cruises/{id}` does the same to the lowerings within its dates; only the cruise changed. Lowerings the user may not access are left alone (#267)
+* Only admins can create or edit admins, or give and take roles other than `cruise_manager`, `template_manager` and `event_logger`. Cruise managers could create admins and set their passwords, and any user could give themselves any role but `admin`
 
 ### Upgrade Notes
 
 * With `useAccessControl` off, only admins can edit a hidden cruise or lowering, including un-hiding it; cruise managers could do so by ID (#257)
 * Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
+* Cruise managers manage the accounts of the onboard scientists: they create users, reset passwords, and add and remove the `cruise_manager`, `template_manager` and `event_logger` roles. They can no longer delete, disable or rename users, or give or take `event_manager`, `event_watcher` and `power_logger`; a user's other roles are kept when they edit them
 
 ## 2.7.0 (2026-11-29)
 
