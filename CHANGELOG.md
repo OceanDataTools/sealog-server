@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Changed
+
+* Dependencies updated for security alerts: `ws` 8.23.4, `mongodb` 6.22.0, `axios` 1.23.0 and `semver`
+
 ### Fixes
 
 * `PATCH /event_aux_data/{id}` saves the submitted values. A value whose `data_name` was already in the record kept its old value and unit. Values keep their stored order, and repeated names (e.g. the source/filename pairs of file attachments) are matched in order. Leaving out `event_id` no longer detaches the record from its event (#260)
