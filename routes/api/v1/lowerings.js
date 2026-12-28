@@ -1,6 +1,5 @@
 const Boom = require('@hapi/boom');
 const Fs = require('fs');
-const Tmp = require('tmp');
 const Path = require('path');
 const { AsyncParser } = require('@json2csv/node');
 const Deepcopy = require('deepcopy');
@@ -27,7 +26,8 @@ const {
 
 const {
   rmPath,
-  mvFilesToDir
+  mvFilesToDir,
+  uploadFolder
 } = require('../../../lib/utils');
 
 const {
@@ -795,12 +795,17 @@ exports.plugin = {
           }
         }
 
+        const files = request.payload.lowering_additional_meta?.lowering_files;
+        if (files && !(Array.isArray(files) && files.every((file) => uploadFolder(file, request.params.id)))) {
+          return Boom.badRequest('lowering_files must be the names given to files uploaded for this lowering');
+        }
+
         //move files from tmp directory to permanent directory
         if (request.payload.lowering_additional_meta && request.payload.lowering_additional_meta.lowering_files) {
           try {
             request.payload.lowering_additional_meta.lowering_files.map((file) => {
 
-              mvFilesToDir(Path.join(Tmp.tmpdir,file), Path.join(loweringPath, request.params.id), true);
+              mvFilesToDir(uploadFolder(file, request.params.id), Path.join(loweringPath, request.params.id), true);
             });
           }
           catch (err) {
