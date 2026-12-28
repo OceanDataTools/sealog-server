@@ -22,11 +22,11 @@ Only admins can create, edit and delete system event templates. Those marked adm
 |---|---|---|
 | Create users, reset passwords | yes, except for admins and system users | yes |
 | Add and remove roles | only `cruise_manager`, `template_manager` and `event_logger` | all |
-| Change other users' username, full name or email; disable or delete users | no | yes |
+| Change other users' username or full name; disable or delete users | no | yes |
 
 This lets a visiting scientist with the `cruise_manager` role look after the accounts of the others on board. A user's other roles are kept when a cruise manager edits them.
 
-Users can edit their own details, but not their own roles, unless they are a cruise manager or admin.
+Users can change their own username, full name and password, but not their own roles, unless they are a cruise manager or admin.
 
 ## Hidden cruises and lowerings
 
