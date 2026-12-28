@@ -214,6 +214,82 @@ describe('Event Aux Data API', () => {
       expect(updated.data_source).to.equal('updatedSource');
     });
 
+    const patchAuxData = (id, payload) => server.inject({
+      method: 'PATCH',
+      url: `/sealog-server/api/v1/event_aux_data/${id}`,
+      headers: { Authorization: 'Bearer ' + loggerJwt },
+      payload
+    });
+
+    it('replaces submitted values, keeps the others and appends new ones', async () => {
+      const res = await patchAuxData(testAuxData._id, {
+        event_id: testEvent._id.toString(),
+        data_array: [
+          { data_name: 'depth', data_value: '100', data_uom: 'm' },
+          { data_name: 'longitude', data_value: '-4212', data_uom: 'min' }
+        ]
+      });
+
+      expect(res.statusCode).to.equal(204);
+      const updated = await db.collection(eventAuxDataTable).findOne({ _id: testAuxData._id });
+      expect(updated.data_array).to.equal([
+        { data_name: 'latitude', data_value: '41.5', data_uom: 'ddeg' },
+        { data_name: 'longitude', data_value: '-4212', data_uom: 'min' },
+        { data_name: 'depth', data_value: '100', data_uom: 'm' }
+      ]);
+    });
+
+    it('keeps the stored unit when none is submitted', async () => {
+      const res = await patchAuxData(testAuxData._id, {
+        data_array: [{ data_name: 'latitude', data_value: '42' }]
+      });
+
+      expect(res.statusCode).to.equal(204);
+      const updated = await db.collection(eventAuxDataTable).findOne({ _id: testAuxData._id });
+      expect(updated.data_array[0]).to.equal({ data_name: 'latitude', data_value: '42', data_uom: 'ddeg' });
+    });
+
+    it('matches repeated names in order, keeping pairs together', async () => {
+      const _id = new ObjectId('cccccccccccccccccccccccc');
+      const pair = (name) => [
+        { data_name: 'source', data_value: `${name}.jpg` },
+        { data_name: 'filename', data_value: `id_${name}.jpg` }
+      ];
+
+      await db.collection(eventAuxDataTable).insertOne({
+        _id,
+        event_id: testEvent._id,
+        data_source: 'eventFileAttachments',
+        data_array: [...pair('a'), ...pair('b')]
+      });
+
+      const res = await patchAuxData(_id, { data_array: [...pair('a'), ...pair('c'), ...pair('d')] });
+
+      expect(res.statusCode).to.equal(204);
+      const updated = await db.collection(eventAuxDataTable).findOne({ _id });
+      expect(updated.data_array).to.equal([...pair('a'), ...pair('c'), ...pair('d')]);
+    });
+
+    it('adds values to a record that has none', async () => {
+      const _id = new ObjectId('cccccccccccccccccccccccc');
+      await db.collection(eventAuxDataTable).insertOne({ _id, event_id: testEvent._id, data_source: 'empty' });
+
+      const data_array = [{ data_name: 'depth', data_value: '100' }];
+      const res = await patchAuxData(_id, { data_array });
+
+      expect(res.statusCode).to.equal(204);
+      const updated = await db.collection(eventAuxDataTable).findOne({ _id });
+      expect(updated.data_array).to.equal(data_array);
+    });
+
+    it('keeps the record on its event when event_id is not submitted', async () => {
+      const res = await patchAuxData(testAuxData._id, { data_source: 'updatedSource' });
+
+      expect(res.statusCode).to.equal(204);
+      const updated = await db.collection(eventAuxDataTable).findOne({ _id: testAuxData._id });
+      expect(updated.event_id).to.equal(testEvent._id);
+    });
+
     it('returns 404 for unknown id', async () => {
       const res = await server.inject({
         method: 'PATCH',
