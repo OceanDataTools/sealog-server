@@ -9,9 +9,7 @@ const {
   showTemplateRefs
 } = require('../../../lib/utils');
 
-const {
-  useAccessControl
-} = require('../../../config/server_settings');
+const { canAccess } = require('../../../lib/access_control');
 
 const {
   eventsTable,
@@ -65,7 +63,7 @@ exports.plugin = {
             return Boom.notFound('cruise not found for that id');
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && cruiseResult.cruise_hidden && (useAccessControl && typeof cruiseResult.cruise_access_list !== 'undefined' && !cruiseResult.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(cruiseResult, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -203,7 +201,7 @@ exports.plugin = {
             return Boom.notFound('lowering not found for that id');
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && loweringResult.lowering_hidden && (useAccessControl && typeof loweringResult.lowering_access_list !== 'undefined' && !loweringResult.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(loweringResult, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to retrieve this lowering');
           }
 
@@ -213,10 +211,6 @@ exports.plugin = {
         catch (err) {
           console.log('ERROR:', err);
           return Boom.serverUnavailable('database error');
-        }
-
-        if (lowering.lowering_hidden && !request.auth.credentials.scope.includes('admin')) {
-          return Boom.unauthorized('User not authorized to retrieve hidden lowerings');
         }
 
         const query = buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);

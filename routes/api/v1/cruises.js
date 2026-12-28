@@ -10,6 +10,12 @@ const {
 } = require('../../../config/server_settings');
 
 const {
+  accessQuery,
+  canAccess,
+  isAdmin
+} = require('../../../lib/access_control');
+
+const {
   useAccessControl
 } = require('../../../config/server_settings');
 
@@ -115,33 +121,11 @@ exports.plugin = {
         const db = request.mongo.db;
         // const ObjectID = request.mongo.ObjectID;
 
-        const query = {};
-
-        //Hidden filtering
-        if (typeof request.query.hidden !== 'undefined') {
-
-          if (request.auth.credentials.scope.includes('admin')) {
-            query.cruise_hidden = request.query.hidden;
-          }
-          else if (request.query.hidden) {
-            return Boom.unauthorized('User not authorized to retrieve hidden cruises');
-          }
-          else {
-            query.cruise_hidden = false;
-          }
-        }
-        else {
-          if (!request.auth.credentials.scope.includes('admin')) {
-            query.cruise_hidden = false;
-          }
+        if (request.query.hidden && !isAdmin(request)) {
+          return Boom.unauthorized('User not authorized to retrieve hidden cruises');
         }
 
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ cruise_hidden: query.cruise_hidden }, { cruise_access_list: request.auth.credentials.id }];
-          // query.$or = [{ cruise_hidden: query.cruise_hidden }];
-          delete query.cruise_hidden;
-        }
+        const query = accessQuery('cruise', request);
 
         // Cruise ID filtering... if using this then there's no reason to use other filters
         if (request.query.cruise_id) {
@@ -279,15 +263,7 @@ exports.plugin = {
           return Boom.serverUnavailable('unknown error');
         }
 
-        const query = {};
-
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ cruise_hidden: query.cruise_hidden }, { cruise_access_list: request.auth.credentials.id }];
-        }
-        else if (!request.auth.credentials.scope.includes('admin')) {
-          query.cruise_hidden = false;
-        }
+        const query = accessQuery('cruise', request);
 
         // time bounds based on lowering start/stop times
         query.$and = [
@@ -384,15 +360,7 @@ exports.plugin = {
           return Boom.serverUnavailable('unknown error');
         }
 
-        const query = {};
-
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ cruise_hidden: query.cruise_hidden }, { cruise_access_list: request.auth.credentials.id }];
-        }
-        else if (!request.auth.credentials.scope.includes('admin')) {
-          query.cruise_hidden = false;
-        }
+        const query = accessQuery('cruise', request);
 
         // time bounds based on event start/stop times
         query.$and = [{ start_ts: { $lte: event.ts } }, { stop_ts: { $gte: event.ts } }];
@@ -479,7 +447,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.cruise_hidden && (useAccessControl && typeof result.cruise_access_list !== 'undefined' && !result.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -557,7 +525,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.cruise_hidden && (useAccessControl && typeof result.cruise_access_list !== 'undefined' && !result.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -759,7 +727,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.cruise_hidden && ( useAccessControl && typeof result.cruise_access_list !== 'undefined' && !result.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to edit this cruise');
           }
 
