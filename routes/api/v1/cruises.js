@@ -5,20 +5,18 @@ const Path = require('path');
 const { AsyncParser } = require('@json2csv/node');
 const Deepcopy = require('deepcopy');
 
-const {
-  cruisePath
-} = require('../../../config/server_settings');
+// useAccessControl is read at request time in the permissions route so it can be toggled in tests
+const ServerSettings = require('../../../config/server_settings');
+
+const { cruisePath, useAccessControl } = ServerSettings;
 
 const {
   accessQuery,
   canAccess,
+  changeCruiseLowerings,
   isAdmin,
   updateCruiseLowerings
 } = require('../../../lib/access_control');
-
-const {
-  useAccessControl
-} = require('../../../config/server_settings');
 
 const {
   cruisesTable,
@@ -853,8 +851,8 @@ exports.plugin = {
       path: '/cruises/{id}/permissions',
       async handler(request, h) {
 
-        if ( !useAccessControl ) {
-          Boom.notFound();
+        if ( !ServerSettings.useAccessControl ) {
+          return Boom.notFound('Access control is not enabled on this server');
         }
 
         const db = request.mongo.db;
@@ -928,25 +926,11 @@ exports.plugin = {
           }
         }
 
-        // build the query for retrieving the affected lowerings
-        const loweringQuery = { start_ts: { '$gte': cruise.start_ts }, stop_ts: { '$lt': cruise.stop_ts } };
-
-        if (request.payload.remove) {
-          try {
-            await db.collection(loweringsTable).updateMany(loweringQuery, { $pull: { lowering_access_list: { $in: request.payload.remove } } });
-          }
-          catch (err) {
-            return Boom.serverUnavailable('database error', err);
-          }
+        try {
+          await changeCruiseLowerings(db, cruise, request.payload, request);
         }
-
-        if (request.payload.add) {
-          try {
-            await db.collection(loweringsTable).updateMany(loweringQuery, { $push: { lowering_access_list: { $each: request.payload.add } } });
-          }
-          catch (err) {
-            return Boom.serverUnavailable('database error', err);
-          }
+        catch (err) {
+          return Boom.serverUnavailable('database error', err);
         }
 
         return h.response().code(204);
@@ -959,7 +943,7 @@ exports.plugin = {
         validate: {
           headers: authorizationHeader,
           params: cruiseParam,
-          payload: (useAccessControl) ? cruiseUpdatePermissionsPayload : null,
+          payload: cruiseUpdatePermissionsPayload,
           failAction: (request, h, err) => {
 
             throw Boom.badRequest(err.message);
@@ -969,7 +953,8 @@ exports.plugin = {
           status: { }
         },
         description: 'Update a cruise access permissions',
-        notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
+        notes: '<p>Returns 404 unless the server uses access control (useAccessControl).</p>\
+          <p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>',
         tags: ['cruises','api']
       }

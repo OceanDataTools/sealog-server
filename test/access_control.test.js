@@ -98,10 +98,10 @@ describe('Access to hidden cruises and lowerings', () => {
 
   const all = (routes, status) => Object.fromEntries(routes.map((route) => [route, status]));
 
-  const patchStatuses = async (set, user, suffix = '', payload = null) => {
+  const patchStatuses = async (set, user, suffix = '', payload = null, types = ['cruise', 'lowering']) => {
 
     const results = [];
-    for (const type of ['cruise', 'lowering']) {
+    for (const type of types) {
       const res = await server.inject({
         method: 'PATCH',
         url: `${API}/${type}s/${set.id}${suffix}`,
@@ -200,16 +200,49 @@ describe('Access to hidden cruises and lowerings', () => {
         expect(await patchStatuses(hidden, 'listed')).to.equal(useAccessControl ? [204, 204] : [401, 401]);
       });
 
-      it('refuses changes to the access list of a record the user may not access', async () => {
-        for (const set of [hidden, hiddenNoList]) {
-          expect(await joinStatuses(set, 'unlisted')).to.equal([401, 401]);
-          expect(await statuses(recordRoutes, set, 'unlisted')).to.equal(all(recordRoutes, 401));
-          expect(await joinStatuses(set, 'admin')).to.equal([204, 204]);
-        }
+      if (useAccessControl) {
+        it('refuses changes to the access list of a record the user may not access', async () => {
+          for (const set of [hidden, hiddenNoList]) {
+            expect(await joinStatuses(set, 'unlisted')).to.equal([401, 401]);
+            expect(await statuses(recordRoutes, set, 'unlisted')).to.equal(all(recordRoutes, 401));
+            expect(await joinStatuses(set, 'admin')).to.equal([204, 204]);
+          }
 
-        expect(await joinStatuses(open, 'unlisted')).to.equal([204, 204]);
-        expect(await joinStatuses(hidden, 'listed')).to.equal(useAccessControl ? [204, 204] : [401, 401]);
-      });
+          expect(await joinStatuses(open, 'unlisted')).to.equal([204, 204]);
+          expect(await joinStatuses(hidden, 'listed')).to.equal([204, 204]);
+        });
+
+        it('passes access list changes on to the lowerings of the cruise the user may access', async () => {
+          await setLoweringRange(open, cruiseRange(open));
+          await setLoweringRange(hidden, cruiseRange(open));
+
+          const unlistedID = users.unlisted._id.toString();
+          const listedID = users.listed._id.toString();
+          const change = async (user, payload) => (await patchStatuses(open, user, '/permissions', payload, ['cruise']))[0];
+          const lists = async () => [(await findLowering(open)).lowering_access_list, (await findLowering(hidden)).lowering_access_list];
+
+          expect(await change('unlisted', { add: [unlistedID] })).to.equal(204);
+          expect(await lists()).to.equal([[unlistedID], [listedID]]);
+          expect((await get(`/lowerings/${hidden.id}`, 'unlisted')).statusCode).to.equal(401);
+
+          expect(await change('unlisted', { remove: [listedID] })).to.equal(204);
+          expect(await lists()).to.equal([[unlistedID], [listedID]]);
+
+          // Already on the cruise's list, but not on the hidden lowering's
+          expect(await change('admin', { add: [unlistedID], remove: [listedID] })).to.equal(204);
+          expect(await lists()).to.equal([[unlistedID], [unlistedID]]);
+        });
+      }
+      else {
+        it('has no permissions routes', async () => {
+          for (const user of Object.keys(users)) {
+            expect(await joinStatuses(open, user)).to.equal([404, 404]);
+          }
+
+          expect((await db.collection(cruisesTable).findOne({ _id: open.cruise._id })).cruise_access_list).to.equal([]);
+          expect((await findLowering(open)).lowering_access_list).to.equal([]);
+        });
+      }
 
       it('filters the lowerings of a cruise by hidden', async () => {
         const status = async (set, value, user) => (await get(`/lowerings/bycruise/${set.id}?hidden=${value}`, user)).statusCode;

@@ -5,10 +5,10 @@ const Path = require('path');
 const { AsyncParser } = require('@json2csv/node');
 const Deepcopy = require('deepcopy');
 
-const {
-  loweringPath,
-  useAccessControl
-} = require('../../../config/server_settings');
+// useAccessControl is read at request time in the permissions route so it can be toggled in tests
+const ServerSettings = require('../../../config/server_settings');
+
+const { loweringPath, useAccessControl } = ServerSettings;
 
 const {
   accessQuery,
@@ -860,8 +860,8 @@ exports.plugin = {
       path: '/lowerings/{id}/permissions',
       async handler(request, h) {
 
-        if ( !useAccessControl ) {
-          Boom.notFound();
+        if ( !ServerSettings.useAccessControl ) {
+          return Boom.notFound('Access control is not enabled on this server');
         }
 
         const db = request.mongo.db;
@@ -963,7 +963,7 @@ exports.plugin = {
         validate: {
           headers: authorizationHeader,
           params: loweringParam,
-          payload: (useAccessControl) ? loweringUpdatePermissionsPayload : null,
+          payload: loweringUpdatePermissionsPayload,
           failAction: (request, h, err) => {
 
             throw Boom.badRequest(err.message);
@@ -973,7 +973,8 @@ exports.plugin = {
           status: { }
         },
         description: 'Update a lowering access permissions',
-        notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
+        notes: '<p>Returns 404 unless the server uses access control (useAccessControl).</p>\
+          <p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>',
         tags: ['lowerings','api']
       }
