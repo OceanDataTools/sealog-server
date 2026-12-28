@@ -12,7 +12,8 @@ const {
 const {
   accessQuery,
   canAccess,
-  isAdmin
+  isAdmin,
+  updateCruiseLowerings
 } = require('../../../lib/access_control');
 
 const {
@@ -705,6 +706,7 @@ exports.plugin = {
         }
 
         const cruise = request.payload;
+        let previousCruise = null;
 
         // convert dates
         try {
@@ -730,6 +732,8 @@ exports.plugin = {
           if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to edit this cruise');
           }
+
+          previousCruise = result;
 
           // if a start date and/or stop date is provided, ensure the new date works with the existing date
           if (cruise.start_ts && cruise.stop_ts && (cruise.start_ts >= cruise.stop_ts)) {
@@ -786,52 +790,15 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
-        // if cruise_hidden or the cruise_access_list changed, update lowering_access_list for any corresponding lowerings
-        if (typeof request.payload.cruise_hidden !== 'undefined' || request.payload.cruise_access_list ) {
+        let updatedCruise = null;
 
-          // get the updated cruise
-          const result = await db.collection(cruisesTable).findOne(query);
-
-          // build the query for retrieving the affected lowerings
-          const start_ts = (cruise.start_ts) ? cruise.start_ts : result.start_ts;
-          const stop_ts = (cruise.stop_ts) ? cruise.stop_ts : result.stop_ts;
-          const loweringQuery = { start_ts: { '$gte': start_ts }, stop_ts: { '$lt': stop_ts } };
-
-          if (typeof request.payload.cruise_hidden !== 'undefined' && request.payload.cruise_hidden !== result.cruise_hidden) {
-
-            try {
-              await db.collection(loweringsTable).updateMany(loweringQuery, { $set: { lowering_hidden: cruise.cruise_hidden } });
-            }
-            catch (err) {
-              return Boom.serverUnavailable('database error', err);
-            }
-          }
-
-          if (typeof request.payload.cruise_access_list !== 'undefined' && request.payload.cruise_access_list !== result.cruise_access_list) {
-            const add = request.payload.cruise_access_list.filter((user) => !result.cruise_access_list.includes(user));
-            const remove = result.cruise_access_list.filter((user) => !request.payload.cruise_access_list.includes(user));
-
-            if (remove.length > 0) {
-              try {
-                await db.collection(loweringsTable).updateMany(loweringQuery, { $pull: { lowering_access_list: { $in: remove } } });
-              }
-              catch (err) {
-                return Boom.serverUnavailable('database error', err);
-              }
-            }
-
-            if (add.length > 0) {
-              try {
-                await db.collection(loweringsTable).updateMany(loweringQuery, { $push: { lowering_access_list: { $each: add } } });
-              }
-              catch (err) {
-                return Boom.serverUnavailable('database error', err);
-              }
-            }
-          }
+        try {
+          updatedCruise = await db.collection(cruisesTable).findOne(query);
+          await updateCruiseLowerings(db, previousCruise, updatedCruise, request);
         }
-
-        let updatedCruise = await db.collection(cruisesTable).findOne(query);
+        catch (err) {
+          return Boom.serverUnavailable('database error', err);
+        }
 
         updatedCruise = _renameAndClearFields(updatedCruise);
 

@@ -11,10 +11,12 @@ All notable changes to this project will be documented in this file.
 * With `useAccessControl` on, `/cruises/bylowering`, `/cruises/byevent`, `/lowerings/byevent` and `/lowerings/bycruise` return records that aren't hidden to non-admins (#259)
 * With `useAccessControl` on, only admins and users on its access list can change a hidden cruise or lowering's access list (`PATCH /cruises/{id}/permissions`, `PATCH /lowerings/{id}/permissions`); any cruise manager could add themselves by ID (#262)
 * `GET /lowerings` and `GET /lowerings/bycruise/{id}` accept the `hidden` parameter, like `GET /cruises`; it was refused with a `400` (#263)
+* Hiding or un-hiding a cruise, or changing its access list, with `PATCH /cruises/{id}` does the same to the lowerings within its dates; only the cruise changed. Lowerings the user may not access are left alone (#267)
 
 ### Upgrade Notes
 
 * With `useAccessControl` off, only admins can edit a hidden cruise or lowering, including un-hiding it; cruise managers could do so by ID (#257)
+* Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
 
 ## 2.7.0 (2026-11-29)
 
