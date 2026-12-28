@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 * With `useAccessControl` on, only admins and users on its access list can change a hidden cruise or lowering's access list (`PATCH /cruises/{id}/permissions`, `PATCH /lowerings/{id}/permissions`); any cruise manager could add themselves by ID (#262)
 * `GET /lowerings` and `GET /lowerings/bycruise/{id}` accept the `hidden` parameter, like `GET /cruises`; it was refused with a `400` (#263)
 * Hiding or un-hiding a cruise, or changing its access list, with `PATCH /cruises/{id}` does the same to the lowerings within its dates; only the cruise changed. Lowerings the user may not access are left alone (#267)
+* `PATCH /cruises/{id}/permissions` changes the access lists of the cruise's lowerings only where the user may access them. A cruise manager could add themselves to a hidden lowering's list through a cruise covering its dates (#265)
+* With `useAccessControl` off, the cruise and lowering permissions routes return `404` as intended; they changed the access lists (#266)
 
 ### Upgrade Notes
 
