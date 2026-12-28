@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 2.8.0 (2026-12-28)
+
+**This release fixes serious security problems. Upgrade as soon as you can**, and update `config/manifest.js` and the web clients with it: see the upgrade notes below and [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-p7w8-p76r-632g).
 
 ### Changed
 
@@ -30,6 +32,7 @@ All notable changes to this project will be documented in this file.
 
 ### Upgrade Notes
 
+* Check for admins, cruise managers and roles you don't recognize, as upgrading doesn't undo earlier changes. The security advisory covers what to do if you find any
 * With `useAccessControl` off, only admins can edit a hidden cruise or lowering, including un-hiding it; cruise managers could do so by ID (#257)
 * Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
 * Cruise managers manage the accounts of the onboard scientists: they create users, reset passwords, and add and remove the `cruise_manager`, `template_manager` and `event_logger` roles. They can no longer delete, disable or rename users, or give or take `event_manager`, `event_watcher` and `power_logger`; a user's other roles are kept when they edit them
