@@ -911,6 +911,9 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
+          if (!canAccess(cruise, 'cruise', request)) {
+            return Boom.unauthorized('User not authorized to edit this cruise');
+          }
         }
         catch (err) {
           return Boom.serverUnavailable('database error', err);

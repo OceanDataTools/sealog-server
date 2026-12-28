@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 * `PATCH /event_aux_data/{id}` saves the submitted values. A value whose `data_name` was already in the record kept its old value and unit. Values keep their stored order, and repeated names (e.g. the source/filename pairs of file attachments) are matched in order. Leaving out `event_id` no longer detaches the record from its event (#260)
 * Hidden cruises and lowerings, and their events, exports and aux data by cruise or lowering, are refused to non-admins by ID, as they already were in lists. With `useAccessControl` on, users on the record's access list have access on every one of these routes; `/events/bycruise/{id}/count` and `/event_exports/bylowering/{id}` refused them (#257)
 * With `useAccessControl` on, `/cruises/bylowering`, `/cruises/byevent`, `/lowerings/byevent` and `/lowerings/bycruise` return records that aren't hidden to non-admins (#259)
+* With `useAccessControl` on, only admins and users on its access list can change a hidden cruise or lowering's access list (`PATCH /cruises/{id}/permissions`, `PATCH /lowerings/{id}/permissions`); any cruise manager could add themselves by ID (#262)
+* `GET /lowerings` and `GET /lowerings/bycruise/{id}` accept the `hidden` parameter, like `GET /cruises`; it was refused with a `400` (#263)
 
 ### Upgrade Notes
 

@@ -885,6 +885,9 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
+          if (!canAccess(lowering, 'lowering', request)) {
+            return Boom.unauthorized('User not authorized to edit this lowering');
+          }
         }
         catch (err) {
           return Boom.serverUnavailable('database error', err);
