@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
 * Cruise managers can edit only the cruise in progress and the lowerings within its dates, and upload and delete only their files, as in the clients. The server let them edit any cruise or lowering they could see
 * The `power_logger` role can log events, and gets the admin-only event templates to log them with (not disabled ones), without being able to edit any template. It granted nothing
 * Admin-only event templates are listed only for admins and power loggers; cruise and template managers got them too. Only admins can create or edit system templates, including admin-only ones, as in the clients; the server already limited deleting them
+* File routes, and the files attached when a cruise or lowering is updated, are limited to their own folders. A request could name a path outside them, letting users who can log events delete other files on the server, and cruise managers delete folders or move files into a cruise (#271)
 
 ### Upgrade Notes
 
