@@ -13,8 +13,10 @@ const { cruisePath, useAccessControl } = ServerSettings;
 const {
   accessQuery,
   canAccess,
+  canEdit,
   changeCruiseLowerings,
   isAdmin,
+  limitUpdate,
   updateCruiseLowerings
 } = require('../../../lib/access_control');
 
@@ -733,6 +735,15 @@ exports.plugin = {
 
           previousCruise = result;
 
+          if (!await canEdit(db, result, 'cruise', request)) {
+            return Boom.forbidden('Only admins can edit cruises that are not in progress');
+          }
+
+          const refused = limitUpdate(result, cruise, 'cruise', request);
+          if (refused.length) {
+            return Boom.forbidden('Only admins can change: ' + refused.join(', '));
+          }
+
           // if a start date and/or stop date is provided, ensure the new date works with the existing date
           if (cruise.start_ts && cruise.stop_ts && (cruise.start_ts >= cruise.stop_ts)) {
             return Boom.badRequest('Start date must be older than stop date');
@@ -841,7 +852,7 @@ exports.plugin = {
         },
         description: 'Update a cruise record',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong> (name, location, description, files, tags and participants only)</p>',
         tags: ['cruises','api']
       }
     });
@@ -938,7 +949,7 @@ exports.plugin = {
       config: {
         auth: {
           strategy: 'jwt',
-          scope: ['admin', 'write_cruises']
+          scope: ['admin']
         },
         validate: {
           headers: authorizationHeader,

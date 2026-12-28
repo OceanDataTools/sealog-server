@@ -13,7 +13,9 @@ const { loweringPath, useAccessControl } = ServerSettings;
 const {
   accessQuery,
   canAccess,
-  isAdmin
+  canEdit,
+  isAdmin,
+  limitUpdate
 } = require('../../../lib/access_control');
 
 const {
@@ -751,6 +753,15 @@ exports.plugin = {
             return Boom.unauthorized('User not authorized to edit this lowering');
           }
 
+          if (!await canEdit(db, result, 'lowering', request)) {
+            return Boom.forbidden('Only admins can edit lowerings outside the cruise in progress');
+          }
+
+          const refused = limitUpdate(result, lowering, 'lowering', request);
+          if (refused.length) {
+            return Boom.forbidden('Only admins can change: ' + refused.join(', '));
+          }
+
           // if a start date and/or stop date is provided, ensure the new date works with the existing date
           if (lowering.start_ts && lowering.stop_ts && (lowering.start_ts >= lowering.stop_ts)) {
             return Boom.badRequest('Start date must be older than stop date');
@@ -849,7 +860,7 @@ exports.plugin = {
         },
         description: 'Update a lowering record',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong> (location, description, files and tags only)</p>',
         tags: ['lowerings','api']
       }
     });
@@ -958,7 +969,7 @@ exports.plugin = {
       config: {
         auth: {
           strategy: 'jwt',
-          scope: ['admin', 'write_lowerings']
+          scope: ['admin']
         },
         validate: {
           headers: authorizationHeader,
