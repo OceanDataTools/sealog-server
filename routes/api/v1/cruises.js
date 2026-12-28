@@ -17,6 +17,7 @@ const {
   changeCruiseLowerings,
   isAdmin,
   limitUpdate,
+  recordSubscription,
   updateCruiseLowerings
 } = require('../../../lib/access_control');
 
@@ -111,8 +112,8 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newCruises');
-    server.subscription('/ws/status/updateCruises');
+    server.subscription('/ws/status/newCruises', recordSubscription('cruise'));
+    server.subscription('/ws/status/updateCruises', recordSubscription('cruise'));
 
     server.route({
       method: 'GET',
@@ -816,7 +817,6 @@ exports.plugin = {
         const loweringQuery = { start_ts: { '$gte': updatedCruise.start_ts }, stop_ts: { '$lt': updatedCruise.stop_ts } };
 
         try {
-          console.error('here 2');
           const cruiseLowerings = await db.collection(loweringsTable).find(loweringQuery).toArray();
           // console.log(cruiseLowerings);
           cruiseLowerings.forEach((lowering) => {

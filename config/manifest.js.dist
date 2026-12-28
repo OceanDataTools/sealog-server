@@ -149,7 +149,8 @@ const manifest = {
       { plugin: './plugins/free_space' },
       { plugin: '@hapi/inert' },
       { plugin: '@hapi/vision' },
-      { plugin: '@hapi/nes' },
+      // Websocket clients must log in, with the same token as for the API
+      { plugin: '@hapi/nes', options: { auth: { route: { strategy: 'jwt', mode: 'required' } } } },
       { plugin: './routes/api/v1/auth', options: {},
         routes: {
           prefix: '/sealog-server/api/v1'

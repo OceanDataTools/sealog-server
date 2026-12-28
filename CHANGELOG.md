@@ -18,12 +18,18 @@ All notable changes to this project will be documented in this file.
 * Cruise managers can edit only the cruise in progress and the lowerings within its dates, and upload and delete only their files, as in the clients. The server let them edit any cruise or lowering they could see
 * The `power_logger` role can log events, and gets the admin-only event templates to log them with (not disabled ones), without being able to edit any template. It granted nothing
 * Admin-only event templates are listed only for admins and power loggers; cruise and template managers got them too. Only admins can create or edit system templates, including admin-only ones, as in the clients; the server already limited deleting them
+* Events during a hidden cruise or lowering, their exports and their aux data are left out of every list and count, and refused by ID, unless the user is an admin or, with `useAccessControl` on, is on the access list of each hidden cruise and lowering in progress at the event's time. Only the routes by cruise or lowering checked, and only that record (#258)
+* Live updates (websockets) for events, aux data, cruises and lowerings follow the same access rules; they were sent to every client (#258)
+* Websocket connections need a login, with the same token as the API; the one clients sent was never checked, so anyone who could reach the server got live updates
 
 ### Upgrade Notes
 
 * With `useAccessControl` off, only admins can edit a hidden cruise or lowering, including un-hiding it; cruise managers could do so by ID (#257)
 * Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
 * Changing IDs, dates, milestones, stats, access lists or any other admin-only field of a cruise or lowering needs an admin's token. So does changing a cruise that isn't in progress, or its lowerings. Check scripts that use a cruise manager's. See `docs/user-roles.md`
+* Refresh `config/manifest.js` from `config/manifest.js.dist` (or copy its `@hapi/nes` entry). Without it websocket logins aren't checked, and nobody, admins included, gets live updates for hidden cruises and lowerings, or for events during them (#258)
+* Update the web clients along with the server. Earlier versions connect to websockets without a login, so they get no live updates from this one. Scripts that use websockets must send a valid token when they connect, as the ones in `misc` do
+* Users logging events during a hidden cruise or lowering no longer see them, their own included, unless they are on its access list with `useAccessControl` on. The same goes for scripts: ones that add aux data to events, such as framegrabs, need an admin's token or that of a user on the access list to keep working during a hidden cruise (#258)
 
 ## 2.7.0 (2026-11-29)
 
