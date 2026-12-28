@@ -59,6 +59,9 @@ const _rolesToScope = (roles) => {
     else if (role === 'event_manager') {
       return scope_accumulator.concat(['read_events', 'write_events', 'read_event_templates', 'read_cruises', 'read_lowerings']);
     }
+    else if (role === 'power_logger') {
+      return scope_accumulator.concat(['read_events', 'write_events', 'read_event_templates', 'read_admin_templates', 'read_cruises', 'read_lowerings']);
+    }
     else if (role === 'template_manager') {
       return scope_accumulator.concat(['read_events', 'write_events', 'read_event_templates', 'write_event_templates', 'read_cruises', 'read_lowerings']);
     }
