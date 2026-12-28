@@ -4,6 +4,7 @@ const Lab = require('@hapi/lab');
 const { expect } = require('@hapi/code');
 const { before, after, beforeEach, afterEach, describe, it } = exports.lab = Lab.script();
 const { init } = require('../lib/server');
+const { updateCruiseLowerings } = require('../lib/access_control');
 const Jwt = require('jsonwebtoken');
 const { ObjectId } = require('mongodb');
 const SECRET = require('../config/secret');
@@ -122,6 +123,19 @@ describe('Access to hidden cruises and lowerings', () => {
     return res.result.map((record) => record[`${type}_id`]).sort();
   };
 
+  const patchCruise = async (set, user, payload) => {
+
+    const res = await server.inject({ method: 'PATCH', url: `${API}/cruises/${set.id}`, headers: { Authorization: 'Bearer ' + tokens[user] }, payload });
+    return res.statusCode;
+  };
+
+  const findLowering = (set) => db.collection(loweringsTable).findOne({ _id: set.lowering._id });
+
+  // A lowering's times within a cruise (a lowering ends before its cruise does)
+  const cruiseRange = ({ cruise }) => ({ start_ts: cruise.start_ts, stop_ts: new Date(cruise.stop_ts.getTime() - 1000) });
+
+  const setLoweringRange = (set, range) => db.collection(loweringsTable).updateOne({ _id: set.lowering._id }, { $set: range });
+
   before(async () => {
     server = await init();
     db = server.mongo.db;
@@ -206,6 +220,32 @@ describe('Access to hidden cruises and lowerings', () => {
         expect(await status(hidden, true, 'unlisted')).to.equal(401);
       });
 
+      it('hides and un-hides the lowerings of a cruise with it', async () => {
+        await setLoweringRange(open, cruiseRange(open));
+
+        for (const cruise_hidden of [true, false]) {
+          expect(await patchCruise(open, 'admin', { cruise_hidden })).to.equal(204);
+          expect((await findLowering(open)).lowering_hidden).to.equal(cruise_hidden);
+          expect((await get(`/lowerings/${open.id}`, 'unlisted')).statusCode).to.equal(cruise_hidden ? 401 : 200);
+          expect((await findLowering(hidden)).lowering_hidden).to.be.true();
+        }
+      });
+
+      it('leaves the lowerings alone when the cruise was already hidden or visible', async () => {
+        await setLoweringRange(hidden, cruiseRange(open));
+
+        expect(await patchCruise(open, 'admin', { cruise_hidden: false, cruise_location: 'Changed' })).to.equal(204);
+        expect((await findLowering(hidden)).lowering_hidden).to.be.true();
+      });
+
+      it('does not un-hide lowerings the user may not access', async () => {
+        await setLoweringRange(hidden, cruiseRange(open));
+        await db.collection(cruisesTable).updateOne({ _id: open.cruise._id }, { $set: { cruise_hidden: true, cruise_access_list: [users.unlisted._id.toString()] } });
+
+        expect(await patchCruise(open, 'unlisted', { cruise_hidden: false })).to.equal(useAccessControl ? 204 : 401);
+        expect((await findLowering(hidden)).lowering_hidden).to.be.true();
+      });
+
       it('lists the records each user may access', async () => {
         for (const [type, prefix] of [['cruise', 'C'], ['lowering', 'L']]) {
           const ids = (...digits) => digits.map((digit) => prefix + digit);
@@ -220,4 +260,41 @@ describe('Access to hidden cruises and lowerings', () => {
       });
     });
   }
+
+  // Called directly, as the route takes cruise_access_list only when the
+  // server starts with useAccessControl on
+  describe('updateCruiseLowerings', () => {
+    const requestAs = (user) => ({ query: {}, auth: { credentials: { id: users[user]._id.toString(), scope: user === 'admin' ? ['admin'] : managerScope } } });
+    const ids = Object.fromEntries(Object.entries(users).map(([name, { _id }]) => [name, _id.toString()]));
+
+    beforeEach(async () => {
+      ServerSettings.useAccessControl = true;
+      await setLoweringRange(open, cruiseRange(open));
+      await setLoweringRange(hidden, cruiseRange(open));
+    });
+
+    it('adds and removes only the users that changed', async () => {
+      await db.collection(loweringsTable).updateOne({ _id: open.lowering._id }, { $set: { lowering_access_list: [ids.listed, ids.admin] } });
+
+      const previous = { ...open.cruise, cruise_access_list: [ids.listed] };
+      await updateCruiseLowerings(db, previous, { ...previous, cruise_access_list: [ids.unlisted, ids.admin] }, requestAs('admin'));
+
+      expect((await findLowering(open)).lowering_access_list).to.equal([ids.admin, ids.unlisted]);
+    });
+
+    it('applies an access list change along with hiding the cruise', async () => {
+      await updateCruiseLowerings(db, open.cruise, { ...open.cruise, cruise_hidden: true, cruise_access_list: [ids.unlisted] }, requestAs('unlisted'));
+
+      const lowering = await findLowering(open);
+      expect(lowering.lowering_hidden).to.be.true();
+      expect(lowering.lowering_access_list).to.equal([ids.unlisted]);
+    });
+
+    it('skips lowerings the user may not access', async () => {
+      await updateCruiseLowerings(db, open.cruise, { ...open.cruise, cruise_access_list: [ids.unlisted] }, requestAs('unlisted'));
+
+      expect((await findLowering(open)).lowering_access_list).to.equal([ids.unlisted]);
+      expect((await findLowering(hidden)).lowering_access_list).to.equal([ids.listed]);
+    });
+  });
 });
