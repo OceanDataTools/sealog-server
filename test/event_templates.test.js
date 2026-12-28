@@ -150,7 +150,7 @@ describe('Event Templates API', () => {
       expect(res.result[0].event_value).to.equal('NORMAL');
     });
 
-    it('does not return admin_only templates for power_logger', async () => {
+    it('returns admin_only but not disabled templates for power_logger', async () => {
       const res = await server.inject({
         method: 'GET',
         url: '/sealog-server/api/v1/event_templates',
@@ -159,8 +159,7 @@ describe('Event Templates API', () => {
 
       expect(res.statusCode).to.equal(200);
       const values = res.result.map((t) => t.event_value);
-      expect(values).to.not.include('ADMIN_ONLY');
-      expect(values).to.include('NORMAL');
+      expect(values).to.only.include(['ADMIN_ONLY', 'NORMAL']);
     });
 
     it('includes disabled field in response for admin', async () => {
@@ -218,6 +217,18 @@ describe('Event Templates API', () => {
       });
 
       expect(res.statusCode).to.equal(404);
+    });
+
+    it('returns admin_only template for power_logger, with the scope the role gets', async () => {
+      const jwt = Jwt.sign({ id: powerLoggerUser._id, roles: powerLoggerUser.roles, scope: server.methods._rolesToScope(powerLoggerUser.roles) }, SECRET);
+      const res = await server.inject({
+        method: 'GET',
+        url: `/sealog-server/api/v1/event_templates/${adminOnlyTemplate._id}`,
+        headers: { Authorization: 'Bearer ' + jwt }
+      });
+
+      expect(res.statusCode).to.equal(200);
+      expect(res.result.event_value).to.equal('ADMIN_ONLY');
     });
 
     it('returns admin_only template for admin', async () => {
@@ -356,6 +367,66 @@ describe('Event Templates API', () => {
       expect(res.statusCode).to.equal(403);
     });
   });
+  // ───────────────────────────────────────────────
+  // Admin-only and system templates
+  // ───────────────────────────────────────────────
+  describe('admin-only and system templates', () => {
+    const systemTemplate = { ...normalTemplate, _id: new ObjectId('dddddddddddddddddddddddd'), event_value: 'SYSTEM', system_template: true };
+
+    const call = async (roles, method, path = '', payload) => {
+
+      await db.collection(usersTable).updateOne({ _id: loggerUser._id }, { $set: { roles } });
+      const jwt = Jwt.sign({ id: loggerUser._id, roles, scope: server.methods._rolesToScope(roles) }, SECRET);
+      return server.inject({ method, url: '/sealog-server/api/v1/event_templates' + path, headers: { Authorization: 'Bearer ' + jwt }, payload });
+    };
+
+    const count = () => db.collection(eventTemplatesTable).countDocuments();
+    const create = { event_name: 'New', event_value: 'NEW', event_free_text_required: false, system_template: false, template_categories: [], event_options: [] };
+
+    beforeEach(async () => {
+      await db.collection(eventTemplatesTable).insertOne(systemTemplate);
+      await db.collection(eventTemplatesTable).updateOne({ _id: adminOnlyTemplate._id }, { $set: { system_template: true } });
+    });
+
+    it('hides admin-only templates from cruise and template managers', async () => {
+      for (const role of ['cruise_manager', 'template_manager']) {
+        const values = (await call([role], 'GET')).result.map((t) => t.event_value);
+        expect(values).to.only.include(['NORMAL', 'DISABLED', 'SYSTEM']);
+        expect((await call([role], 'GET', '/' + adminOnlyTemplate._id)).statusCode).to.equal(404);
+      }
+    });
+
+    it('lets managers edit their own templates, but not system or admin-only ones', async () => {
+      for (const roles of [['cruise_manager'], ['template_manager'], ['template_manager', 'power_logger']]) {
+        for (const { _id } of [systemTemplate, adminOnlyTemplate]) {
+          expect((await call(roles, 'PATCH', '/' + _id, { event_name: 'Changed' })).statusCode).to.equal(403);
+          expect((await call(roles, 'PATCH', '/' + _id, { system_template: false })).statusCode).to.equal(403);
+          expect((await call(roles, 'DELETE', '/' + _id)).statusCode).to.equal(401);
+        }
+
+        for (const flag of ['system_template', 'admin_only']) {
+          expect((await call(roles, 'PATCH', '/' + normalTemplate._id, { [flag]: true })).statusCode).to.equal(403);
+          expect((await call(roles, 'POST', '', { ...create, [flag]: true })).statusCode).to.equal(403);
+        }
+
+        expect((await call(roles, 'PATCH', '/' + normalTemplate._id, { event_name: 'Changed', system_template: false, admin_only: false })).statusCode).to.equal(204);
+      }
+
+      expect(await count()).to.equal(4);
+      expect((await call(['template_manager'], 'POST', '', create)).statusCode).to.equal(201);
+    });
+
+    it('does not let power loggers create, edit or delete any template', async () => {
+      expect((await call(['power_logger'], 'POST', '', create)).statusCode).to.equal(403);
+      for (const { _id } of [normalTemplate, systemTemplate, adminOnlyTemplate]) {
+        expect((await call(['power_logger'], 'PATCH', '/' + _id, { event_name: 'Changed' })).statusCode).to.equal(403);
+        expect((await call(['power_logger'], 'DELETE', '/' + _id)).statusCode).to.equal(403);
+      }
+
+      expect(await count()).to.equal(4);
+    });
+  });
+
   // ───────────────────────────────────────────────
   // event_option_vocab
   // ───────────────────────────────────────────────
