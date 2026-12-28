@@ -14,7 +14,8 @@ const {
 } = require('../../../config/db_constants');
 
 const {
-  buildEventsQuery
+  buildEventsQuery,
+  mergeAuxDataArrays
 } = require('../../../lib/utils');
 
 const {
@@ -624,35 +625,18 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
-        try {
-          event_aux_data.event_id = new ObjectID(request.payload.event_id);
-        }
-        catch (err) {
-          return Boom.badRequest('id must be a single String of 12 bytes or a string of 24 hex characters');
+        // Without an event_id the record stays on its current event
+        if (request.payload.event_id) {
+          try {
+            event_aux_data.event_id = new ObjectID(request.payload.event_id);
+          }
+          catch (err) {
+            return Boom.badRequest('id must be a single String of 12 bytes or a string of 24 hex characters');
+          }
         }
 
         if (event_aux_data.data_array) {
-          result.data_array.forEach((resultOption) => {
-
-            let foundit = false;
-
-            event_aux_data.data_array.forEach((requestOption) => {
-
-              if (requestOption.data_name === resultOption.data_name) {
-                requestOption.data_value = resultOption.data_value;
-
-                if (resultOption.data_uom) {
-                  requestOption.data_uom = resultOption.data_uom;
-                }
-
-                foundit = true;
-              }
-            });
-
-            if (!foundit) {
-              event_aux_data.data_array.push(resultOption);
-            }
-          });
+          event_aux_data.data_array = mergeAuxDataArrays(result.data_array, event_aux_data.data_array);
         }
 
         try {
@@ -681,7 +665,8 @@ exports.plugin = {
           status: {}
         },
         description: 'Update a event_aux_data record',
-        notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
+        notes: '<p>Submitted data_array values replace the stored values with the same data_name, stored values that were not submitted are kept and new ones are added at the end. Where a data_name repeats, the first submitted replaces the first stored, and so on.</p>\
+          <p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong>, <strong>event_manager</strong> or <strong>event_logger</strong></p>',
         tags: ['event_aux_data','api']
       }
