@@ -22,7 +22,7 @@ const { expandEventTemplates } = require('../../../lib/template_vocab');
 // allowFutureEvents is read at request time (not destructured) so it can be toggled in tests
 const ServerSettings = require('../../../config/server_settings');
 
-const { useAccessControl } = ServerSettings;
+const { canAccess } = require('../../../lib/access_control');
 
 const {
   authorizationHeader,
@@ -99,7 +99,7 @@ exports.plugin = {
             return Boom.badRequest('No cruise record found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && cruiseResult.cruise_hidden && (useAccessControl && typeof cruiseResult.cruise_access_list !== 'undefined' && !cruiseResult.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(cruiseResult, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -227,7 +227,7 @@ exports.plugin = {
             return Boom.badRequest('No record cruise found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && cruiseResult.cruise_hidden && (useAccessControl && typeof cruiseResult.cruise_access_list !== 'undefined' && !cruiseResult.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(cruiseResult, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -236,10 +236,6 @@ exports.plugin = {
         catch (err) {
           console.log(err);
           return Boom.serverUnavailable('database error');
-        }
-
-        if (cruise.cruise_hidden && !request.auth.credentials.scope.includes('admin')) {
-          return Boom.unauthorized('User not authorized to retrieve hidden cruises');
         }
 
         const query = buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
@@ -341,7 +337,7 @@ exports.plugin = {
             return Boom.badRequest('No record lowering found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && loweringResult.lowering_hidden && (useAccessControl && typeof loweringResult.lowering_access_list !== 'undefined' && !loweringResult.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(loweringResult, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to retrieve this lowering');
           }
 
@@ -469,7 +465,7 @@ exports.plugin = {
             return Boom.badRequest('No record lowering found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && loweringResult.lowering_hidden && (useAccessControl && typeof loweringResult.lowering_access_list !== 'undefined' && !loweringResult.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(loweringResult, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to retrieve this lowering');
           }
 

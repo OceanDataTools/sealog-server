@@ -1,9 +1,7 @@
 const { spawn } = require('child_process');
 const Boom = require('@hapi/boom');
 
-const {
-  useAccessControl
-} = require('../../../config/server_settings');
+const { canAccess } = require('../../../lib/access_control');
 
 const {
   authorizationHeader,
@@ -131,7 +129,7 @@ exports.plugin = {
             return Boom.badRequest('No record lowering found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && lowering.lowering_hidden && (useAccessControl && typeof lowering.lowering_access_list !== 'undefined' && !lowering.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(lowering, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to execute this route');
           }
 
@@ -179,7 +177,7 @@ exports.plugin = {
             return Boom.badRequest('No record cruise found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && cruise.cruise_hidden && (useAccessControl && typeof cruise.cruise_access_list !== 'undefined' && !cruise.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(cruise, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to execute this route');
           }
 

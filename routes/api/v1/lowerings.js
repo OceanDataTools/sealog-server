@@ -11,6 +11,12 @@ const {
 } = require('../../../config/server_settings');
 
 const {
+  accessQuery,
+  canAccess,
+  isAdmin
+} = require('../../../lib/access_control');
+
+const {
   cruisesTable,
   eventsTable,
   loweringsTable,
@@ -113,33 +119,11 @@ exports.plugin = {
       async handler(request, h) {
 
         const db = request.mongo.db;
-        const query = {};
-
-        //Hidden filtering
-        if (typeof request.query.hidden !== 'undefined') {
-
-          if (request.auth.credentials.scope.includes('admin')) {
-            query.lowering_hidden = request.query.hidden;
-          }
-          else if (request.query.hidden) {
-            return Boom.unauthorized('User not authorized to retrieve hidden lowerings');
-          }
-          else {
-            query.lowering_hidden = false;
-          }
-        }
-        else {
-          if (!request.auth.credentials.scope.includes('admin')) {
-            query.lowering_hidden = false;
-          }
+        if (request.query.hidden && !isAdmin(request)) {
+          return Boom.unauthorized('User not authorized to retrieve hidden lowerings');
         }
 
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ lowering_hidden: query.lowering_hidden }, { lowering_access_list: request.auth.credentials.id }];
-          // query.$or = [{ lowering_hidden: query.lowering_hidden }];
-          delete query.lowering_hidden;
-        }
+        const query = accessQuery('lowering', request);
 
         // Lowering ID filtering... if using this then there's no reason to use other filters
         if (request.query.lowering_id) {
@@ -267,27 +251,11 @@ exports.plugin = {
           return Boom.serverUnavailable('unknown error');
         }
 
-        const query = {};
-
-        //Hidden filtering
-        if (typeof request.query.hidden !== 'undefined') {
-
-          if (request.auth.credentials.scope.includes('admin')) {
-            query.lowering_hidden = request.query.hidden;
-          }
-          else if (request.query.hidden) {
-            return Boom.unauthorized('User not authorized to retrieve hidden lowerings');
-          }
-          else {
-            query.lowering_hidden = false;
-          }
+        if (request.query.hidden && !isAdmin(request)) {
+          return Boom.unauthorized('User not authorized to retrieve hidden lowerings');
         }
 
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ lowering_hidden: query.lowering_hidden }, { lowering_access_list: request.auth.credentials.id }];
-          delete query.lowering_hidden;
-        }
+        const query = accessQuery('lowering', request);
 
         // Lowering_id filtering
         if (request.query.lowering_id) {
@@ -416,15 +384,7 @@ exports.plugin = {
           return Boom.serverUnavailable('unknown error');
         }
 
-        const query = {};
-
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ lowering_hidden: query.lowering_hidden }, { lowering_access_list: request.auth.credentials.id }];
-        }
-        else if (!request.auth.credentials.scope.includes('admin')) {
-          query.lowering_hidden = false;
-        }
+        const query = accessQuery('lowering', request);
 
         // time bounds based on event start/stop times
         query.$and = [{ start_ts: { $lte: event.ts } }, { stop_ts: { $gte: event.ts } }];
@@ -510,7 +470,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.lowering_hidden && (useAccessControl && typeof result.lowering_access_list !== 'undefined' && !result.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to retrieve this lowering');
           }
 
@@ -589,7 +549,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.lowering_hidden && (useAccessControl && typeof result.lowering_access_list !== 'undefined' && !result.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to retrieve this lowering');
           }
 
@@ -787,7 +747,7 @@ exports.plugin = {
             return Boom.badRequest('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.lowering_hidden && ( useAccessControl && typeof result.lowering_access_list !== 'undefined' && !result.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to edit this lowering');
           }
 
