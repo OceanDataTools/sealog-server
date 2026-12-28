@@ -14,11 +14,14 @@ All notable changes to this project will be documented in this file.
 * Hiding or un-hiding a cruise, or changing its access list, with `PATCH /cruises/{id}` does the same to the lowerings within its dates; only the cruise changed. Lowerings the user may not access are left alone (#267)
 * `PATCH /cruises/{id}/permissions` changes the access lists of the cruise's lowerings only where the user may access them. A cruise manager could add themselves to a hidden lowering's list through a cruise covering its dates (#265)
 * With `useAccessControl` off, the cruise and lowering permissions routes return `404` as intended; they changed the access lists (#266)
+* Cruise managers can edit only a cruise's name, location, description, files, tags and participants, and a lowering's location, description, files and tags, as the clients' forms intend. The server let them change every field; the others, such as IDs, dates, hidden status, milestones and stats, are now refused with a `403`
+* Cruise managers can edit only the cruise in progress and the lowerings within its dates, and upload and delete only their files, as in the clients. The server let them edit any cruise or lowering they could see
 
 ### Upgrade Notes
 
 * With `useAccessControl` off, only admins can edit a hidden cruise or lowering, including un-hiding it; cruise managers could do so by ID (#257)
 * Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
+* Changing IDs, dates, milestones, stats, access lists or any other admin-only field of a cruise or lowering needs an admin's token. So does changing a cruise that isn't in progress, or its lowerings. Check scripts that use a cruise manager's. See `docs/user-roles.md`
 
 ## 2.7.0 (2026-11-29)
 
