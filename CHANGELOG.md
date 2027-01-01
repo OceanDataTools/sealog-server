@@ -29,6 +29,7 @@ All notable changes to this project will be documented in this file.
 * Events during a hidden cruise or lowering, their exports and their aux data are left out of every list and count, and refused by ID, unless the user is an admin or, with `useAccessControl` on, is on the access list of each hidden cruise and lowering in progress at the event's time. Only the routes by cruise or lowering checked, and only that record (#258)
 * Live updates (websockets) for events, aux data, cruises and lowerings follow the same access rules; they were sent to every client (#258)
 * Websocket connections need a login, with the same token as the API; the one clients sent was never checked, so anyone who could reach the server got live updates
+* The server no longer goes down when the cruise or lowering export script can't be started, e.g. because there is no `venv` folder. The export's output says what went wrong, and the next export can run (#278)
 
 ### Upgrade Notes
 
