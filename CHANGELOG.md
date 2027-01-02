@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 * The `guest` user of a new install can only view. It has no password, and could add, edit and delete events
+* Dependencies updated for security alerts: `js-yaml` 4.4.1, and the development tools `cross-spawn`, `minimatch` and `nodemon`. Also `nodemailer` 10.6.11, and `pylint`, `pymongo`, `PyYAML` and `urllib3` for the Python scripts. The remaining alerts for `mongodb` need its version 7, a major update planned for later. They concern `mongodb+srv://` addresses and OIDC logins, which Sealog's default setup doesn't use
 
 ### Upgrade Notes
 
