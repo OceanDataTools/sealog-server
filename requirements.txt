@@ -3,7 +3,7 @@ Husky==0.1.7
 influxdb-client==1.50.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
-pylint==4.2.0
+pylint==4.2.1
 pymongo==4.20.3
 python-dateutil==4.0.0
 pytz==2026.6
