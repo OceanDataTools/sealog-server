@@ -37,6 +37,23 @@ const {
 const SECRET_KEY = require('../../../config/secret');
 const Jwt = require('jsonwebtoken');
 
+const isAdmin = (request) => request.auth.credentials.scope.includes('admin');
+
+// The roles cruise managers may give to and take from users. All others are left to admins
+const managedRoles = ['cruise_manager', 'template_manager', 'event_logger'];
+
+// Whether the user may change a user's roles from the previous to the updated ones
+const canChangeRoles = (previous, updated, request) => {
+
+  if (isAdmin(request)) {
+    return true;
+  }
+
+  const changed = [...updated.filter((role) => !previous.includes(role)), ...previous.filter((role) => !updated.includes(role))];
+
+  return !changed.length || (request.auth.credentials.scope.includes('write_users') && changed.every((role) => managedRoles.includes(role)));
+};
+
 exports.plugin = {
   name: 'routes-api-users',
   dependencies: ['hapi-mongodb'],
@@ -106,7 +123,7 @@ exports.plugin = {
         },
         description: 'Return the current list of users',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong></p>',
         tags: ['users','api']
       }
     });
@@ -164,7 +181,7 @@ exports.plugin = {
         },
         description: 'Return a user record based on the user id',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong></p>',
         tags: ['users','api']
       }
     });
@@ -180,6 +197,10 @@ exports.plugin = {
 
         if (request.payload.system_user && typeof request.payload.system_user === 'boolean' && !request.auth.credentials.roles.includes('admin')) {
           return Boom.unauthorized('Only admins can create system users');
+        }
+
+        if (!canChangeRoles([], request.payload.roles, request)) {
+          return Boom.badRequest('Only admins can create users with roles other than: ' + managedRoles.join(', '));
         }
 
         const query = { username: request.payload.username };
@@ -295,7 +316,7 @@ exports.plugin = {
         },
         description: 'Create a new user',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong> (with the roles cruise_manager, template_manager and event_logger only)</p>',
         tags: ['users','api']
       }
     });
@@ -316,11 +337,6 @@ exports.plugin = {
         //TODO - add code so that only admins and the user can do this.
         if (request.auth.credentials.id !== request.params.id && !request.auth.credentials.scope.some((role) => ['admin', 'write_users'].includes(role))) {
           return Boom.badRequest('Only admins, managers and the owner can edit users');
-        }
-
-
-        if (request.payload.disabled && typeof request.payload.disabled === 'boolean' && !request.auth.credentials.scope.some((role) => ['admin', 'write_users'].includes(role))) {
-          return Boom.badRequest('Only admins and managers can enable/disabled users');
         }
 
         const query = {};
@@ -350,6 +366,26 @@ exports.plugin = {
         //Trying to edit a system user as a non-admin?
         if (user_query.system_user && !request.auth.credentials.scope.some((role) => ['admin'].includes(role))) {
           return Boom.badRequest('Only admins can edit system users');
+        }
+
+        if (user_query.roles.includes('admin') && !isAdmin(request)) {
+          return Boom.badRequest('Only admins can edit admins');
+        }
+
+        if (request.payload.roles && !canChangeRoles(user_query.roles, request.payload.roles, request)) {
+          return Boom.badRequest('Only admins can change these roles. Cruise managers can add and remove: ' + managedRoles.join(', '));
+        }
+
+        if (!isAdmin(request)) {
+          const isChanged = (field) => typeof request.payload[field] !== 'undefined' && request.payload[field] !== user_query[field];
+
+          if (typeof request.payload.disabled !== 'undefined' && request.payload.disabled !== !!user_query.disabled) {
+            return Boom.badRequest('Only admins can enable/disable users');
+          }
+
+          if (request.auth.credentials.id !== request.params.id && (isChanged('username') || isChanged('fullname'))) {
+            return Boom.badRequest('Only admins and the owner can change a user\'s names');
+          }
         }
 
         //Trying to change the username?
@@ -412,7 +448,7 @@ exports.plugin = {
         },
         description: 'Update a user record',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong> (passwords, and the roles cruise_manager, template_manager and event_logger, of users who aren\'t admins or system users) and the user themselves (username, full name and password)</p>',
         tags: ['users','api']
       }
     });
@@ -440,9 +476,6 @@ exports.plugin = {
           const result = await db.collection(usersTable).findOne(query);
           if (!result) {
             return Boom.notFound('No record found for user id: ' + request.params.id);
-          }
-          else if (!request.auth.credentials.roles.includes('admin') && result.system_user) {
-            return Boom.unauthorized('Only admins can delete system users');
           }
         }
         catch (err) {
@@ -482,7 +515,7 @@ exports.plugin = {
       config: {
         auth: {
           strategy: 'jwt',
-          scope: ['admin', 'write_users']
+          scope: ['admin']
         },
         validate: {
           headers: authorizationHeader,
