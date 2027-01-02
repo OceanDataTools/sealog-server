@@ -6,6 +6,12 @@ All notable changes to this project will be documented in this file.
 
 **This release fixes serious security problems. Upgrade as soon as you can**, and update `config/manifest.js` and the web clients with it: see the upgrade notes below and [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-9gr6-mp37-q3m6). It includes the fixes of 2.7.1.
 
+### Features
+
+* ID conventions, kept in the database and changed by admins through the new `/id_conventions` routes (#276):
+  * New cruises and lowerings can be given IDs from a sequence. `GET /id_conventions/{cruise_id|lowering_id}/next` suggests the next one, and the number is taken when the record is saved. Lowerings can be numbered across all cruises or per cruise
+  * Cruise and lowering IDs, and text options of event templates (`event_option_pattern`), can have a pattern with a hint and an example. Clients warn about values that don't match it; the server saves them all the same
+
 ### Changed
 
 * Dependencies updated for security alerts: `ws` 8.23.4, `mongodb` 6.22.0, `axios` 1.23.0 and `semver`
@@ -28,15 +34,17 @@ All notable changes to this project will be documented in this file.
 * Live updates (websockets) for events, aux data, cruises and lowerings follow the same access rules; they were sent to every client (#258)
 * Websocket connections need a login, with the same token as the API; the one clients sent was never checked, so anyone who could reach the server got live updates
 * The server no longer goes down when the cruise or lowering export script can't be started, e.g. because there is no `venv` folder. The export's output says what went wrong, and the next export can run (#278)
+* Hiding a cruise, or changing its access list, includes a lowering that ends at the same moment as the cruise (#277)
 
 ### Upgrade Notes
 
 * With `useAccessControl` off, only admins can edit a hidden cruise or lowering, including un-hiding it; cruise managers could do so by ID (#257)
 * Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
 * Changing IDs, dates, milestones, stats, access lists or any other admin-only field of a cruise or lowering needs an admin's token. So does changing a cruise that isn't in progress, or its lowerings. Check scripts that use a cruise manager's. See `docs/user-roles.md`
-* Refresh `config/manifest.js` from `config/manifest.js.dist` (or copy its `@hapi/nes` entry). Without it websocket logins aren't checked, and nobody, admins included, gets live updates for hidden cruises and lowerings, or for events during them (#258)
+* Refresh `config/manifest.js` from `config/manifest.js.dist` (or copy its `@hapi/nes` and `id_conventions` entries). Without it websocket logins aren't checked, and nobody, admins included, gets live updates for hidden cruises and lowerings, or for events during them (#258)
 * Update the web clients along with the server. Earlier versions connect to websockets without a login, so they get no live updates from this one. Scripts that use websockets must send a valid token when they connect, as the ones in `misc` do
 * Users logging events during a hidden cruise or lowering no longer see them, their own included, unless they are on its access list with `useAccessControl` on. The same goes for scripts: ones that add aux data to events, such as framegrabs, need an admin's token or that of a user on the access list to keep working during a hidden cruise (#258)
+* The patterns and placeholders for cruise and lowering IDs in the web clients' `.env` keep working until an admin sets a pattern, example or sequence in the client. To set them when the server first starts with this version, use the new `SEALOG_SERVER_CRUISE_ID_*` and `SEALOG_SERVER_LOWERING_ID_*` settings (see `.env.dist`; they need the new `config/server_settings.js.dist`)
 
 ## 2.7.1 (2027-01-02)
 

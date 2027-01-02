@@ -47,6 +47,8 @@ const {
   loweringUpdatePermissionsPayload
 } = require('../../../lib/validations');
 
+const { passRecordId } = require('../../../lib/id_conventions');
+
 const flattenLoweringObjs = (lowering_objs) => {
 
   const flat_lowerings = lowering_objs.map((lowering) => {
@@ -657,6 +659,8 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
+        await passRecordId(db, 'lowering', lowering);
+
         try {
           Fs.mkdirSync(loweringPath + '/' + result.insertedId);
         }
@@ -828,6 +832,10 @@ exports.plugin = {
         let updatedLowering = await db.collection(loweringsTable).findOne(query);
 
         updatedLowering = _renameAndClearFields(updatedLowering);
+
+        if (request.payload.lowering_id) {
+          await passRecordId(db, 'lowering', updatedLowering);
+        }
 
         server.publish('/ws/status/updateLowerings', updatedLowering);
 

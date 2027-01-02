@@ -9,8 +9,10 @@ const {
 const { filePreProcessor } = require('../lib/utils');
 const { currentCruise } = require('../lib/demo');
 const { ensureCollectionIndexes } = require('../lib/db_indexes');
+const { idConventionsTable } = require('../lib/id_conventions');
 const { sequenceCountersTable, sequencesTable } = require('../lib/sequences');
 const { setVisibility } = require('../lib/vocabularies');
+const DemoIdConventions = require('../demo/demo_vessel_id_conventions.json');
 const DemoSequences = require('../demo/demo_sequences.json');
 const DemoVocabularies = require('../demo/demo_vocabularies.json');
 
@@ -140,6 +142,16 @@ exports.plugin = {
       await db.collection(sequenceCountersTable).deleteMany({});
       await db.collection(sequencesTable).deleteMany({});
       await db.collection(sequencesTable).insertMany(DemoSequences.map((sequence) => ({ ...sequence })));
+    }
+    catch (err) {
+      console.error('CREATE ERROR:', err.code);
+      throw (err);
+    }
+
+    console.log('Resetting ID Conventions');
+    try {
+      await db.collection(idConventionsTable).deleteMany({});
+      await db.collection(idConventionsTable).insertMany(DemoIdConventions.map((convention) => ({ ...convention })));
     }
     catch (err) {
       console.error('CREATE ERROR:', err.code);

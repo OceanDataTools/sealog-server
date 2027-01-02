@@ -1477,7 +1477,8 @@
         "event_option_type": "text",
         "event_option_required": true,
         "event_option_allow_freeform": false,
-        "event_option_values": []
+        "event_option_values": [],
+        "event_option_pattern": "niskin_sample"
       },
       {
         "event_option_name": "Station",

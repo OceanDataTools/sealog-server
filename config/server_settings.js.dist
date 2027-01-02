@@ -47,10 +47,26 @@ const csvColumnOrder = process.env.SEALOG_SERVER_CSV_COLUMN_ORDER ? process.env.
 // e.g. ['*_uom', 'event_option.*.notation', 'event_author']
 const csvColumnExclude = process.env.SEALOG_SERVER_CSV_COLUMN_EXCLUDE ? process.env.SEALOG_SERVER_CSV_COLUMN_EXCLUDE.split(',').map((column) => column.trim()).filter(Boolean) : [];
 
+// Starting values for the ID conventions of new cruises and lowerings, used
+// only when the server adds them (on the first start that has them). After
+// that, admins change them in the clients. pattern is a regular expression
+// without slashes; clients warn about IDs that don't match it.
+const idConvention = (name) => ({
+  pattern: process.env[`SEALOG_SERVER_${name}_ID_PATTERN`] || '',
+  hint: process.env[`SEALOG_SERVER_${name}_ID_HINT`] || '',
+  example: process.env[`SEALOG_SERVER_${name}_ID_EXAMPLE`] || ''
+});
+
+const idConventions = {
+  cruise_id: idConvention('CRUISE'),
+  lowering_id: idConvention('LOWERING')
+};
+
 module.exports = {
   allowFutureEvents,
   csvColumnExclude,
   csvColumnOrder,
+  idConventions,
   imagePath,
   cruisePath,
   localVocabularyPrefix,

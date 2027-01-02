@@ -7,6 +7,13 @@
     "description": ""
   },
   {
+    "name": "dive_id",
+    "format": "S{n:04}",
+    "scope": "global",
+    "start": 493,
+    "description": "IDs of new dives"
+  },
+  {
     "name": "marker_id",
     "format": "{cruise_id}_{lowering_id}_Marker_{n:03}",
     "scope": "lowering",

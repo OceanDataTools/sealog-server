@@ -41,6 +41,8 @@ const {
   cruiseUpdatePermissionsPayload
 } = require('../../../lib/validations');
 
+const { passRecordId } = require('../../../lib/id_conventions');
+
 const {
   rmPath,
   mvFilesToDir,
@@ -634,6 +636,8 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
+        await passRecordId(db, 'cruise', cruise);
+
         try {
           Fs.mkdirSync(cruisePath + '/' + result.insertedId);
         }
@@ -816,6 +820,10 @@ exports.plugin = {
         }
 
         updatedCruise = _renameAndClearFields(updatedCruise);
+
+        if (request.payload.cruise_id) {
+          await passRecordId(db, 'cruise', updatedCruise);
+        }
 
         server.publish('/ws/status/updateCruises', updatedCruise);
 
