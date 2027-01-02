@@ -15,7 +15,17 @@ const {
 } = require('../../../lib/validations');
 
 const { expandTemplates, prepareOptions, prepareStaticValues } = require('../../../lib/template_vocab');
+const { prepareOptionPatterns } = require('../../../lib/conventions');
 const { prepareSequenceOptions } = require('../../../lib/sequences');
+
+// Whether the template is one only admins may create, edit or delete. Admin-only
+// templates are always system templates
+const isAdminTemplate = (template) => !!(template.system_template || template.admin_only);
+
+const isAdmin = (request) => request.auth.credentials.scope.includes('admin');
+
+// Admin-only templates are for admins, and for power loggers to log events with
+const canUseAdminOnly = (request) => isAdmin(request) || request.auth.credentials.scope.includes('read_admin_templates');
 
 const _renameAndClearFields = (doc, admin = false) => {
 
@@ -49,7 +59,11 @@ exports.plugin = {
         const offset = (request.query.offset) ? request.query.offset : 0;
         const sort = (request.query.sort) ? { [request.query.sort]: 1 } : {};
 
-        const query = (request.auth.credentials.scope.some((role) => ['admin', 'write_event_templates'].includes(role))) ? {} : { disabled: { $eq: false }, admin_only: { $eq: false } };
+        const query = (request.auth.credentials.scope.some((role) => ['admin', 'write_event_templates'].includes(role))) ? {} : { disabled: { $eq: false } };
+
+        if (!canUseAdminOnly(request)) {
+          query.admin_only = { $ne: true };
+        }
 
         if (typeof request.query.system_template !== 'undefined') {
           query.system_template = request.query.system_template;
@@ -124,7 +138,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.admin_only) {
+          if (result.admin_only && !canUseAdminOnly(request)) {
             return Boom.notFound('template only available to admin users');
           }
 
@@ -167,6 +181,10 @@ exports.plugin = {
 
         const event_template = request.payload;
 
+        if (isAdminTemplate(event_template) && !isAdmin(request)) {
+          return Boom.forbidden('Only admins can create system templates');
+        }
+
         if (request.payload.id) {
           try {
             event_template._id = new ObjectID(request.payload.id);
@@ -184,7 +202,7 @@ exports.plugin = {
 
         try {
           const error = await prepareOptions(db, event_template.event_options) || await prepareSequenceOptions(db, event_template.event_options) ||
-            await prepareStaticValues(db, event_template.event_options);
+            await prepareStaticValues(db, event_template.event_options) || await prepareOptionPatterns(db, event_template.event_options);
           if (error) {
             return Boom.badRequest(error);
           }
@@ -252,6 +270,8 @@ exports.plugin = {
           <strong>event_option_vocab: { collection: \'L22\', terms: [\'TOOL0058\', ...] }</strong>. \
           Leave out <strong>terms</strong> for every term shown on this server; static text lists exactly one term. \
           The values are filled in when templates are returned; any sent for such an option are ignored.</p>\
+          <p>A <strong>text</strong> option can name a convention in <strong>event_option_pattern</strong>: \
+          clients warn about a value that doesn\'t match its pattern.</p>\
           <p>A <strong>sequence</strong> option takes an ID from a sequence (<strong>event_option_sequence</strong>: \
           its name), filled in when events are saved. With <strong>event_option_sequence_new_when</strong> \
           (conditions, all of which must match: <strong>{ event_option_name, event_option_values }</strong>), it takes \
@@ -291,7 +311,7 @@ exports.plugin = {
         if (request.payload.event_options) {
           try {
             const error = await prepareOptions(db, request.payload.event_options) || await prepareSequenceOptions(db, request.payload.event_options) ||
-              await prepareStaticValues(db, request.payload.event_options);
+              await prepareStaticValues(db, request.payload.event_options) || await prepareOptionPatterns(db, request.payload.event_options);
             if (error) {
               return Boom.badRequest(error);
             }
@@ -308,6 +328,10 @@ exports.plugin = {
 
           if (!result) {
             return Boom.badRequest('No record found for id: ' + request.params.id );
+          }
+
+          if ((isAdminTemplate(result) || isAdminTemplate(request.payload)) && !isAdmin(request)) {
+            return Boom.forbidden('Only admins can edit system templates');
           }
 
           event_template = { ...result, ...request.payload };
@@ -380,7 +404,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id );
           }
 
-          if (result.system_template && !request.auth.credentials.scope.includes('admin')) {
+          if (isAdminTemplate(result) && !isAdmin(request)) {
             return Boom.unauthorized('user does not have permission to delete system templates');
           }
         }

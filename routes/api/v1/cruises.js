@@ -4,13 +4,21 @@ const Path = require('path');
 const { AsyncParser } = require('@json2csv/node');
 const Deepcopy = require('deepcopy');
 
-const {
-  cruisePath
-} = require('../../../config/server_settings');
+// useAccessControl is read at request time in the permissions route so it can be toggled in tests
+const ServerSettings = require('../../../config/server_settings');
+
+const { cruisePath, useAccessControl } = ServerSettings;
 
 const {
-  useAccessControl
-} = require('../../../config/server_settings');
+  accessQuery,
+  canAccess,
+  canEdit,
+  changeCruiseLowerings,
+  isAdmin,
+  limitUpdate,
+  recordSubscription,
+  updateCruiseLowerings
+} = require('../../../lib/access_control');
 
 const {
   cruisesTable,
@@ -32,6 +40,8 @@ const {
   cruiseUpdatePayload,
   cruiseUpdatePermissionsPayload
 } = require('../../../lib/validations');
+
+const { passRecordId } = require('../../../lib/conventions');
 
 const {
   rmPath,
@@ -104,8 +114,8 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newCruises');
-    server.subscription('/ws/status/updateCruises');
+    server.subscription('/ws/status/newCruises', recordSubscription('cruise'));
+    server.subscription('/ws/status/updateCruises', recordSubscription('cruise'));
 
     server.route({
       method: 'GET',
@@ -115,33 +125,11 @@ exports.plugin = {
         const db = request.mongo.db;
         // const ObjectID = request.mongo.ObjectID;
 
-        const query = {};
-
-        //Hidden filtering
-        if (typeof request.query.hidden !== 'undefined') {
-
-          if (request.auth.credentials.scope.includes('admin')) {
-            query.cruise_hidden = request.query.hidden;
-          }
-          else if (request.query.hidden) {
-            return Boom.unauthorized('User not authorized to retrieve hidden cruises');
-          }
-          else {
-            query.cruise_hidden = false;
-          }
-        }
-        else {
-          if (!request.auth.credentials.scope.includes('admin')) {
-            query.cruise_hidden = false;
-          }
+        if (request.query.hidden && !isAdmin(request)) {
+          return Boom.unauthorized('User not authorized to retrieve hidden cruises');
         }
 
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ cruise_hidden: query.cruise_hidden }, { cruise_access_list: request.auth.credentials.id }];
-          // query.$or = [{ cruise_hidden: query.cruise_hidden }];
-          delete query.cruise_hidden;
-        }
+        const query = accessQuery('cruise', request);
 
         // Cruise ID filtering... if using this then there's no reason to use other filters
         if (request.query.cruise_id) {
@@ -279,15 +267,7 @@ exports.plugin = {
           return Boom.serverUnavailable('unknown error');
         }
 
-        const query = {};
-
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ cruise_hidden: query.cruise_hidden }, { cruise_access_list: request.auth.credentials.id }];
-        }
-        else if (!request.auth.credentials.scope.includes('admin')) {
-          query.cruise_hidden = false;
-        }
+        const query = accessQuery('cruise', request);
 
         // time bounds based on lowering start/stop times
         query.$and = [
@@ -384,15 +364,7 @@ exports.plugin = {
           return Boom.serverUnavailable('unknown error');
         }
 
-        const query = {};
-
-        // use access control filtering
-        if (useAccessControl && !request.auth.credentials.scope.includes('admin')) {
-          query.$or = [{ cruise_hidden: query.cruise_hidden }, { cruise_access_list: request.auth.credentials.id }];
-        }
-        else if (!request.auth.credentials.scope.includes('admin')) {
-          query.cruise_hidden = false;
-        }
+        const query = accessQuery('cruise', request);
 
         // time bounds based on event start/stop times
         query.$and = [{ start_ts: { $lte: event.ts } }, { stop_ts: { $gte: event.ts } }];
@@ -479,7 +451,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.cruise_hidden && (useAccessControl && typeof result.cruise_access_list !== 'undefined' && !result.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -557,7 +529,7 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.cruise_hidden && (useAccessControl && typeof result.cruise_access_list !== 'undefined' && !result.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to retrieve this cruise');
           }
 
@@ -664,6 +636,8 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
+        await passRecordId(db, 'cruise', cruise);
+
         try {
           Fs.mkdirSync(cruisePath + '/' + result.insertedId);
         }
@@ -737,6 +711,7 @@ exports.plugin = {
         }
 
         const cruise = request.payload;
+        let previousCruise = null;
 
         // convert dates
         try {
@@ -759,8 +734,19 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && result.cruise_hidden && ( useAccessControl && typeof result.cruise_access_list !== 'undefined' && !result.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(result, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to edit this cruise');
+          }
+
+          previousCruise = result;
+
+          if (!await canEdit(db, result, 'cruise', request)) {
+            return Boom.forbidden('Only admins can edit cruises that are not in progress');
+          }
+
+          const refused = limitUpdate(result, cruise, 'cruise', request);
+          if (refused.length) {
+            return Boom.forbidden('Only admins can change: ' + refused.join(', '));
           }
 
           // if a start date and/or stop date is provided, ensure the new date works with the existing date
@@ -823,61 +809,27 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
-        // if cruise_hidden or the cruise_access_list changed, update lowering_access_list for any corresponding lowerings
-        if (typeof request.payload.cruise_hidden !== 'undefined' || request.payload.cruise_access_list ) {
+        let updatedCruise = null;
 
-          // get the updated cruise
-          const result = await db.collection(cruisesTable).findOne(query);
-
-          // build the query for retrieving the affected lowerings
-          const start_ts = (cruise.start_ts) ? cruise.start_ts : result.start_ts;
-          const stop_ts = (cruise.stop_ts) ? cruise.stop_ts : result.stop_ts;
-          const loweringQuery = { start_ts: { '$gte': start_ts }, stop_ts: { '$lt': stop_ts } };
-
-          if (typeof request.payload.cruise_hidden !== 'undefined' && request.payload.cruise_hidden !== result.cruise_hidden) {
-
-            try {
-              await db.collection(loweringsTable).updateMany(loweringQuery, { $set: { lowering_hidden: cruise.cruise_hidden } });
-            }
-            catch (err) {
-              return Boom.serverUnavailable('database error', err);
-            }
-          }
-
-          if (typeof request.payload.cruise_access_list !== 'undefined' && request.payload.cruise_access_list !== result.cruise_access_list) {
-            const add = request.payload.cruise_access_list.filter((user) => !result.cruise_access_list.includes(user));
-            const remove = result.cruise_access_list.filter((user) => !request.payload.cruise_access_list.includes(user));
-
-            if (remove.length > 0) {
-              try {
-                await db.collection(loweringsTable).updateMany(loweringQuery, { $pull: { lowering_access_list: { $in: remove } } });
-              }
-              catch (err) {
-                return Boom.serverUnavailable('database error', err);
-              }
-            }
-
-            if (add.length > 0) {
-              try {
-                await db.collection(loweringsTable).updateMany(loweringQuery, { $push: { lowering_access_list: { $each: add } } });
-              }
-              catch (err) {
-                return Boom.serverUnavailable('database error', err);
-              }
-            }
-          }
+        try {
+          updatedCruise = await db.collection(cruisesTable).findOne(query);
+          await updateCruiseLowerings(db, previousCruise, updatedCruise, request);
+        }
+        catch (err) {
+          return Boom.serverUnavailable('database error', err);
         }
 
-        let updatedCruise = await db.collection(cruisesTable).findOne(query);
-
         updatedCruise = _renameAndClearFields(updatedCruise);
+
+        if (request.payload.cruise_id) {
+          await passRecordId(db, 'cruise', updatedCruise);
+        }
 
         server.publish('/ws/status/updateCruises', updatedCruise);
 
         const loweringQuery = { start_ts: { '$gte': updatedCruise.start_ts }, stop_ts: { '$lt': updatedCruise.stop_ts } };
 
         try {
-          console.error('here 2');
           const cruiseLowerings = await db.collection(loweringsTable).find(loweringQuery).toArray();
           // console.log(cruiseLowerings);
           cruiseLowerings.forEach((lowering) => {
@@ -913,7 +865,7 @@ exports.plugin = {
         },
         description: 'Update a cruise record',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
-          <p>Available to: <strong>admin</strong></p>',
+          <p>Available to: <strong>admin</strong>, <strong>cruise_manager</strong> (name, location, description, files, tags and participants only)</p>',
         tags: ['cruises','api']
       }
     });
@@ -923,8 +875,8 @@ exports.plugin = {
       path: '/cruises/{id}/permissions',
       async handler(request, h) {
 
-        if ( !useAccessControl ) {
-          Boom.notFound();
+        if ( !ServerSettings.useAccessControl ) {
+          return Boom.notFound('Access control is not enabled on this server');
         }
 
         const db = request.mongo.db;
@@ -948,6 +900,9 @@ exports.plugin = {
             return Boom.notFound('No record found for id: ' + request.params.id);
           }
 
+          if (!canAccess(cruise, 'cruise', request)) {
+            return Boom.unauthorized('User not authorized to edit this cruise');
+          }
         }
         catch (err) {
           return Boom.serverUnavailable('database error', err);
@@ -995,25 +950,11 @@ exports.plugin = {
           }
         }
 
-        // build the query for retrieving the affected lowerings
-        const loweringQuery = { start_ts: { '$gte': cruise.start_ts }, stop_ts: { '$lt': cruise.stop_ts } };
-
-        if (request.payload.remove) {
-          try {
-            await db.collection(loweringsTable).updateMany(loweringQuery, { $pull: { lowering_access_list: { $in: request.payload.remove } } });
-          }
-          catch (err) {
-            return Boom.serverUnavailable('database error', err);
-          }
+        try {
+          await changeCruiseLowerings(db, cruise, request.payload, request);
         }
-
-        if (request.payload.add) {
-          try {
-            await db.collection(loweringsTable).updateMany(loweringQuery, { $push: { lowering_access_list: { $each: request.payload.add } } });
-          }
-          catch (err) {
-            return Boom.serverUnavailable('database error', err);
-          }
+        catch (err) {
+          return Boom.serverUnavailable('database error', err);
         }
 
         return h.response().code(204);
@@ -1021,12 +962,12 @@ exports.plugin = {
       config: {
         auth: {
           strategy: 'jwt',
-          scope: ['admin', 'write_cruises']
+          scope: ['admin']
         },
         validate: {
           headers: authorizationHeader,
           params: cruiseParam,
-          payload: (useAccessControl) ? cruiseUpdatePermissionsPayload : null,
+          payload: cruiseUpdatePermissionsPayload,
           failAction: (request, h, err) => {
 
             throw Boom.badRequest(err.message);
@@ -1036,7 +977,8 @@ exports.plugin = {
           status: { }
         },
         description: 'Update a cruise access permissions',
-        notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
+        notes: '<p>Returns 404 unless the server uses access control (useAccessControl).</p>\
+          <p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>',
         tags: ['cruises','api']
       }

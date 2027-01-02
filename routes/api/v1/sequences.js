@@ -23,12 +23,15 @@ const {
   findSequence,
   parseFormat,
   previewCurrentId,
+  recordSequenceError,
   scopeFormatError,
   previewId,
   sequenceCountersTable,
   sequencesTable,
   templatesUsingSequence
 } = require('../../../lib/sequences');
+
+const { RECORD_CONVENTIONS, conventionsUsingSequence } = require('../../../lib/conventions');
 
 // Names the routes below use as path segments
 const RESERVED_NAMES = ['export', 'import'];
@@ -69,6 +72,20 @@ const scopeChangeError = async (db, sequence, scope) => {
   }
 
   return Boom.conflict(`${sequence.name} has issued IDs, so its scope can't change; create a new sequence instead`);
+};
+
+// The 409 for a change after which new cruises or lowerings couldn't take
+// their IDs from the sequence (updated: its whole definition), or null
+const recordUseError = async (db, updated) => {
+
+  for (const { name } of await conventionsUsingSequence(db, updated.name)) {
+    const error = recordSequenceError(RECORD_CONVENTIONS[name], updated);
+    if (error) {
+      return Boom.conflict(`${error}. Change the convention ${name} first`);
+    }
+  }
+
+  return null;
 };
 
 exports.plugin = {
@@ -166,7 +183,7 @@ exports.plugin = {
           // Checked for all before any is saved
           for (const definition of request.payload) {
             const existing = await findSequence(db, definition.name);
-            const error = existing && (await scopeChangeError(db, existing, definition.scope));
+            const error = existing && (await scopeChangeError(db, existing, definition.scope) || await recordUseError(db, definition));
             if (error) {
               return error;
             }
@@ -318,6 +335,11 @@ exports.plugin = {
             return scopeError;
           }
 
+          const useError = await recordUseError(db, { ...sequence, ...request.payload });
+          if (useError) {
+            return useError;
+          }
+
           await db.collection(sequencesTable).updateOne({ name }, { $set: request.payload });
         }
         catch (err) {
@@ -364,6 +386,11 @@ exports.plugin = {
             return Boom.conflict(`${name} is used by event templates: ${names}. Change their options first`);
           }
 
+          const conventions = await conventionsUsingSequence(db, name);
+          if (conventions.length) {
+            return Boom.conflict(`${name} is used by conventions: ${conventions.map((convention) => convention.name).join(', ')}. Change them first`);
+          }
+
           const result = await db.collection(sequencesTable).deleteOne({ name });
           if (!result.deletedCount) {
             return Boom.notFound(`No sequence named ${name}`);
@@ -393,7 +420,7 @@ exports.plugin = {
         description: 'Delete an ID sequence and its counters',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>\
-          <p>Refused (409) while event templates use it. IDs already on events are unchanged.</p>',
+          <p>Refused (409) while event templates or conventions use it. IDs already on events are unchanged.</p>',
         tags: ['sequences','api']
       }
     });

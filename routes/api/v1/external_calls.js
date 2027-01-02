@@ -1,9 +1,7 @@
 const { spawn } = require('child_process');
 const Boom = require('@hapi/boom');
 
-const {
-  useAccessControl
-} = require('../../../config/server_settings');
+const { canAccess } = require('../../../lib/access_control');
 
 const {
   authorizationHeader,
@@ -23,6 +21,20 @@ exports.plugin = {
 
     const clients = options.clients;
 
+    // Send a message to all connected clients, and forget those that are gone
+    const sendToClients = (message) => {
+
+      return Promise.all([...clients].map(async (client) => {
+
+        try {
+          await client.send(message);
+        }
+        catch {
+          clients.delete(client);
+        }
+      }));
+    };
+
     const execute_cmd = (request, h, command) => {
 
       if (!command) {
@@ -34,82 +46,36 @@ exports.plugin = {
       }
 
       // Start the new child process
-      clients.forEach((client) => {
-
-        if (!client.isOpen()) {
-          clients.delete(client);
-          return;
-        }
-
-        try {
-          client.send(`Executing ${command}`);
-        }
-        catch (err) {
-          return Boom.badRequest('client not connected');
-        }
-      }); // Send to all clients
+      sendToClients(`Executing ${command}`);
 
       const args = command.split(' ');
       options.child = spawn(args[0], args.slice(1));
 
-      // Stream stdout data back to all connected WebSocket clients
-      options.child.stdout.on('data', (data) => {
+      // Stream the output back to all connected WebSocket clients
+      const sendOutput = (data) => sendToClients(data.toString().replace(/\n+$/, ''));
+      options.child.stdout.on('data', sendOutput);
+      options.child.stderr.on('data', sendOutput);
 
-        clients.forEach((client) => {
+      // The command couldn't be started, e.g. because it doesn't exist. Without this handler the
+      // error ends the server. 'close' follows, as after a command that ran.
+      options.child.on('error', (err) => {
 
-          if (!client.isOpen()) {
-            clients.delete(client);
-            return;
-          }
-
-          try {
-            client.send(data.toString().replace(/\n+$/, ''));
-          }
-          catch (err) {
-            return Boom.badRequest('client not connected');
-          }
-        }); // Send to all clients
-      });
-
-      // Stream stderr data back to all connected WebSocket clients
-      options.child.stderr.on('data', (data) => {
-
-        clients.forEach((client) => {
-
-          if (!client.isOpen()) {
-            clients.delete(client);
-            return;
-          }
-
-          try {
-            client.send(data.toString().replace(/\n+$/, ''));
-          }
-          catch (err) {
-            return Boom.badRequest('client not connected');
-          }
-        }); // Send to all clients
+        console.log('ERROR:', err);
+        sendToClients(`Error: could not start ${args[0]} (${err.code})`);
       });
 
       // Handle child process exit
-      options.child.on('close', (code) => {
-
-        const exitMessage = `Process exited with code: ${code}`;
-        clients.forEach((client) => {
-
-          if (!client.isOpen()) {
-            clients.delete(client);
-            return;
-          }
-
-          client.send(exitMessage);
-          try {
-            client.disconnect();
-            clients.delete(client);
-          }
-          catch (err) {}
-        }); // Send exit message to all clients
+      options.child.on('close', async (code) => {
 
         options.child = null; // Reset child process
+
+        const told = [...clients];
+        await sendToClients(`Process exited with code: ${code}`);
+        told.forEach((client) => {
+
+          clients.delete(client);
+          client.disconnect();
+        });
       });
 
       return h.response({ message: 'Command is being executed.' }).code(202);
@@ -131,7 +97,7 @@ exports.plugin = {
             return Boom.badRequest('No record lowering found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && lowering.lowering_hidden && (useAccessControl && typeof lowering.lowering_access_list !== 'undefined' && !lowering.lowering_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(lowering, 'lowering', request)) {
             return Boom.unauthorized('User not authorized to execute this route');
           }
 
@@ -179,7 +145,7 @@ exports.plugin = {
             return Boom.badRequest('No record cruise found for id: ' + request.params.id );
           }
 
-          if (!request.auth.credentials.scope.includes('admin') && cruise.cruise_hidden && (useAccessControl && typeof cruise.cruise_access_list !== 'undefined' && !cruise.cruise_access_list.includes(request.auth.credentials.id))) {
+          if (!canAccess(cruise, 'cruise', request)) {
             return Boom.unauthorized('User not authorized to execute this route');
           }
 

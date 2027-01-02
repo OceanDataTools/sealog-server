@@ -1,0 +1,26 @@
+[
+  {
+    "name": "cruise_id",
+    "description": "IDs of new cruises",
+    "pattern": "^FKt([0-9]{6}|-DEMO)$",
+    "hint": "Use FKt and the start date as yymmdd",
+    "example": "FKt230303",
+    "sequence": ""
+  },
+  {
+    "name": "lowering_id",
+    "description": "IDs of new lowerings",
+    "pattern": "",
+    "hint": "",
+    "example": "",
+    "sequence": ""
+  },
+  {
+    "name": "bottle_number",
+    "description": "Bottles on the CTD rosette",
+    "pattern": "^([1-9]|1[0-9]|2[0-4])$",
+    "hint": "Use the bottle's number on the rosette, 1 to 24",
+    "example": "7",
+    "sequence": ""
+  }
+]

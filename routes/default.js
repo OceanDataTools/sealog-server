@@ -16,6 +16,10 @@ const {
 
 const { pathInside, uploadFolder } = require('../lib/utils');
 
+const { canEdit, isAdmin } = require('../lib/access_control');
+
+const { cruisesTable, loweringsTable } = require('../config/db_constants');
+
 const IMAGE_ROUTE = '/files/images';
 const CRUISE_ROUTE = '/files/cruises';
 const LOWERING_ROUTE = '/files/lowerings';
@@ -72,6 +76,34 @@ const handleFileDelete = (filePath) => {
     Fs.unlinkSync(filePath);
   }
 };
+
+// Refuse changes to the files of a cruise or lowering the user may not edit. The
+// record's ID is the route's id parameter, or the file's folder.
+const checkCanEdit = async (type, request, h) => {
+
+  if (isAdmin(request)) {
+    return h.continue;
+  }
+
+  const db = request.mongo.db;
+  const ObjectID = request.mongo.ObjectID;
+  const id = request.params.id || Path.normalize(request.params.file || '').split(Path.sep)[0];
+
+  let record = null;
+
+  if (ObjectID.isValid(id)) {
+    record = await db.collection(type === 'cruise' ? cruisesTable : loweringsTable).findOne({ _id: new ObjectID(id) });
+  }
+
+  if (!record || !await canEdit(db, record, type, request)) {
+    throw Boom.forbidden(`Only admins can change the files of this ${type}`);
+  }
+
+  return h.continue;
+};
+
+const checkCruiseFiles = (request, h) => checkCanEdit('cruise', request, h);
+const checkLoweringFiles = (request, h) => checkCanEdit('lowering', request, h);
 
 const fileParam = Joi.object({
   param: Joi.string().required()
@@ -201,6 +233,7 @@ exports.plugin = {
         return h.response().code(204);
       },
       config: {
+        pre: [checkCruiseFiles],
         auth: {
           strategy: 'jwt',
           scope: ['admin', 'write_cruises']
@@ -231,6 +264,7 @@ exports.plugin = {
         }
       },
       config: {
+        pre: [checkCruiseFiles],
         auth: {
           strategy: 'jwt',
           scope: ['admin', 'write_cruises']
@@ -268,6 +302,7 @@ exports.plugin = {
         return h.response({ message: upload.message }).code(201);
       },
       config: {
+        pre: [checkCruiseFiles],
         auth: {
           strategy: 'jwt',
           scope: ['admin', 'write_cruises']
@@ -343,6 +378,7 @@ exports.plugin = {
         return h.response().code(204);
       },
       config: {
+        pre: [checkLoweringFiles],
         auth: {
           strategy: 'jwt',
           scope: ['admin', 'write_lowerings']
@@ -373,6 +409,7 @@ exports.plugin = {
         }
       },
       config: {
+        pre: [checkLoweringFiles],
         auth: {
           strategy: 'jwt',
           scope: ['admin', 'write_lowerings']
@@ -410,6 +447,7 @@ exports.plugin = {
         return h.response({ message: upload.message }).code(201);
       },
       config: {
+        pre: [checkLoweringFiles],
         auth: {
           strategy: 'jwt',
           scope: ['admin', 'write_lowerings']

@@ -88,12 +88,7 @@ Set the `FILEPATH_ROOT` location in the `./config/server_settings.js` file to me
 
 By default the server rejects events created or updated with a timestamp later than the current server time. To allow future-dated events, set `allowFutureEvents` to `true` in `./config/server_settings.js` or set the `SEALOG_SERVER_ALLOW_FUTURE_EVENTS` environment variable to `true`.
 
-CSV exports list `id`, `cruise_id`, `lowering_id`, `ts`, `event_value`, `event_author` and `event_free_text` first, then the event options and the aux data, each alphabetically. To put chosen columns first, list them in `csvColumnOrder` in `./config/server_settings.js`, or in the `SEALOG_SERVER_CSV_COLUMN_ORDER` environment variable (comma-separated). Entries are CSV header names, e.g. `event_option.type,event_option.sub_type,event_option.sample_id,vehicleRealtimeNavData.*`:
-- an option entry also brings its `.notation` and `.sequence` columns;
-- an aux data entry (`vehicleRealtimeNavData.depth`) brings its `_value` and `_uom` columns;
-- `*` stands for any text, e.g. `vehicleRealtimeNavData.*` for one source's columns or `*.heading_value` for heading from every source.
-
-To leave columns out of CSV exports, list them the same way in `csvColumnExclude`, or in the `SEALOG_SERVER_CSV_COLUMN_EXCLUDE` environment variable, e.g. `*_uom,event_option.*.notation` to drop every aux data unit column and every vocabulary notation column. The fixed columns can be left out too (`event_author`). JSON exports aren't affected.
+CSV exports can put chosen columns first and leave columns out; see [Configure the CSV export columns (optional)](#configure-the-csv-export-columns-optional) below.
 
 Create a secret JWT encryption key and save it to the `./config/secret.js` file.  Create the key by running the following command:
 ```
@@ -101,6 +96,39 @@ node -e "console.log(require('crypto').randomBytes(256).toString('base64'));"
 ```
 Save the key between the single quotes in the `secrets.js` file
 i.e. `module.exports = '<replace with secret key>'`
+
+### Configure the CSV export columns (optional)
+
+Two settings shape every CSV export the server writes: the clients' export buttons, the `/events` and `/event_exports` routes with `format=csv`, and the export scripts in `./misc`. Both are empty by default, which leaves exports unchanged. JSON exports aren't affected.
+
+| Setting in `./config/server_settings.js` | Environment variable (comma-separated) | Effect |
+|---|---|---|
+| `csvColumnOrder` | `SEALOG_SERVER_CSV_COLUMN_ORDER` | Puts the listed columns first, in the order listed |
+| `csvColumnExclude` | `SEALOG_SERVER_CSV_COLUMN_EXCLUDE` | Leaves the listed columns out |
+
+By default a CSV export lists `id`, `cruise_id`, `lowering_id`, `ts`, `event_value`, `event_author` and `event_free_text`, then the event option columns, then the aux data columns, each alphabetically. The columns are named:
+- `event_option.<name>` for an event option, with `event_option.<name>.notation` for a vocabulary term's ID and, with `template_refs=true`, `event_option.<name>.sequence` for a sequence ID's sequence;
+- `<data_source>.<data_name>_value` and `<data_source>.<data_name>_uom` for aux data, e.g. `vehicleRealtimeNavData.depth_value`;
+- with `_2`, `_3`, ... added when an event repeats a name.
+
+Entries in either list are matched against these names:
+- An entry without `*` matches that column and its companions: `event_option.sample_id` also matches `event_option.sample_id.notation` and `.sequence`, and `vehicleRealtimeNavData.depth` matches `vehicleRealtimeNavData.depth_value` and `_uom`, as well as their `_2`, `_3` repeats.
+- An entry with `*` matches whole column names, `*` standing for any text: `vehicleRealtimeNavData.*` matches one source's columns, `*.heading_value` heading from every source, `*_uom` every aux data unit column and `event_option.*.notation` every vocabulary notation column.
+- Ordered columns follow the fixed ones. Columns matched by one entry keep the default order among themselves, and unlisted columns follow in the default order.
+- Exclusions apply after ordering and can remove fixed columns too, e.g. `event_author`.
+- Entries that match no column are ignored, so one list serves exports with and without aux data.
+
+For example, to put each dive's sample IDs and vehicle position first, and drop the unit and frame grabber columns:
+```
+SEALOG_SERVER_CSV_COLUMN_ORDER=event_option.sample_id,vehicleRealtimeNavData.*
+SEALOG_SERVER_CSV_COLUMN_EXCLUDE=*_uom,framegrabber.*
+```
+This gives exports that start:
+```
+id,cruise_id,lowering_id,ts,event_value,event_author,event_free_text,event_option.sample_id,vehicleRealtimeNavData.depth_value,vehicleRealtimeNavData.latitude_value,vehicleRealtimeNavData.longitude_value,...
+```
+
+The settings are read at startup, so restart the server after changing them. A `./config/server_settings.js` copied before 2.7.0 needs the `csvColumnOrder` and `csvColumnExclude` lines from `server_settings.js.dist` for either way of setting them to work. Docker installs pass `.env` to the container through the `env_file` block in `docker-compose.yml.dist`.
 
 ### Move installation to production location
 

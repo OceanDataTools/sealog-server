@@ -57,6 +57,10 @@ const swagger_options = {
       description: 'the users api'
     },
     {
+      name: 'conventions',
+      description: 'the conventions api'
+    },
+    {
       name: 'sequences',
       description: 'the ID sequences api'
     },
@@ -149,7 +153,8 @@ const manifest = {
       { plugin: './plugins/free_space' },
       { plugin: '@hapi/inert' },
       { plugin: '@hapi/vision' },
-      { plugin: '@hapi/nes' },
+      // Websocket clients must log in, with the same token as for the API
+      { plugin: '@hapi/nes', options: { auth: { route: { strategy: 'jwt', mode: 'required' } } } },
       { plugin: './routes/api/v1/auth', options: {},
         routes: {
           prefix: '/sealog-server/api/v1'
@@ -210,6 +215,11 @@ const manifest = {
           prefix: '/sealog-server/api/v1'
         }
       },
+      { plugin: './routes/api/v1/conventions', options: {},
+        routes: {
+          prefix: '/sealog-server/api/v1'
+        }
+      },
       { plugin: './routes/api/v1/external_calls', options: { clients },
         routes: {
           prefix: '/sealog-server/api/v1'
@@ -225,6 +235,7 @@ const manifest = {
       { plugin: './plugins/db_event_aux_data', options: {} },
       { plugin: './plugins/db_event_templates', options: {} },
       { plugin: './plugins/db_events', options: {} },
+      { plugin: './plugins/db_conventions', options: {} },
       { plugin: './plugins/db_lowerings', options: {} },
       { plugin: './plugins/db_users', options: {} },
       { plugin: './plugins/db_vocabularies', options: {} },

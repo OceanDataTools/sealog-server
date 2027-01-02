@@ -272,6 +272,7 @@ describe('Cruises API', () => {
 
     it('updates a cruise as cruise_manager', async () => {
       await db.collection(usersTable).updateOne({ _id: regularUser._id }, { $set: { roles: ['cruise_manager'] } });
+      await db.collection(cruisesTable).updateOne({ _id: testCruise._id }, { $set: { start_ts: new Date(Date.now() - 864e5), stop_ts: new Date(Date.now() + 864e5) } });
 
       const res = await server.inject({
         method: 'PATCH',

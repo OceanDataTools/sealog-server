@@ -1,0 +1,26 @@
+[
+  {
+    "name": "cruise_id",
+    "description": "IDs of new cruises",
+    "pattern": "^FKt([0-9]{6}|-DEMO)$",
+    "hint": "Use FKt and the start date as yymmdd",
+    "example": "FKt230303",
+    "sequence": ""
+  },
+  {
+    "name": "lowering_id",
+    "description": "IDs of new dives",
+    "pattern": "",
+    "hint": "",
+    "example": "",
+    "sequence": "dive_id"
+  },
+  {
+    "name": "niskin_sample",
+    "description": "Niskin bottle samples",
+    "pattern": "^N[0-9]{2}$",
+    "hint": "Use N and the bottle's number in two digits",
+    "example": "N07",
+    "sequence": ""
+  }
+]

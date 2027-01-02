@@ -38,7 +38,7 @@ const {
 const SECRET_KEY = require('../../../config/secret');
 const Jwt = require('jsonwebtoken');
 
-const isAdmin = (request) => request.auth.credentials.scope.includes('admin');
+const { isAdmin } = require('../../../lib/access_control');
 
 // The roles cruise managers may give to and take from users. All others are left to admins
 const managedRoles = ['cruise_manager', 'template_manager', 'event_logger'];

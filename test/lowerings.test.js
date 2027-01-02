@@ -7,7 +7,7 @@ const { init } = require('../lib/server');
 const Jwt = require('jsonwebtoken');
 const { ObjectId } = require('mongodb');
 const SECRET = require('../config/secret');
-const { usersTable, loweringsTable } = require('../config/db_constants');
+const { usersTable, cruisesTable, loweringsTable } = require('../config/db_constants');
 
 describe('Lowerings API', () => {
   let server;
@@ -268,6 +268,8 @@ describe('Lowerings API', () => {
 
     it('updates a lowering as cruise_manager', async () => {
       await db.collection(usersTable).updateOne({ _id: regularUser._id }, { $set: { roles: ['cruise_manager'] } });
+      await db.collection(cruisesTable).deleteMany({});
+      await db.collection(cruisesTable).insertOne({ start_ts: testLowering.start_ts, stop_ts: new Date(Date.now() + 864e5), cruise_hidden: false });
 
       const res = await server.inject({
         method: 'PATCH',
