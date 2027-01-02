@@ -14,7 +14,8 @@ const {
   canAccess,
   canEdit,
   isAdmin,
-  limitUpdate
+  limitUpdate,
+  recordSubscription
 } = require('../../../lib/access_control');
 
 const {
@@ -45,6 +46,8 @@ const {
   loweringSuccessResponse,
   loweringUpdatePermissionsPayload
 } = require('../../../lib/validations');
+
+const { passRecordId } = require('../../../lib/conventions');
 
 const flattenLoweringObjs = (lowering_objs) => {
 
@@ -112,8 +115,8 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newLowerings');
-    server.subscription('/ws/status/updateLowerings');
+    server.subscription('/ws/status/newLowerings', recordSubscription('lowering'));
+    server.subscription('/ws/status/updateLowerings', recordSubscription('lowering'));
 
     server.route({
       method: 'GET',
@@ -656,6 +659,8 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
+        await passRecordId(db, 'lowering', lowering);
+
         try {
           Fs.mkdirSync(loweringPath + '/' + result.insertedId);
         }
@@ -827,6 +832,10 @@ exports.plugin = {
         let updatedLowering = await db.collection(loweringsTable).findOne(query);
 
         updatedLowering = _renameAndClearFields(updatedLowering);
+
+        if (request.payload.lowering_id) {
+          await passRecordId(db, 'lowering', updatedLowering);
+        }
 
         server.publish('/ws/status/updateLowerings', updatedLowering);
 

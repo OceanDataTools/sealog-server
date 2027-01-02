@@ -16,6 +16,7 @@ const {
   changeCruiseLowerings,
   isAdmin,
   limitUpdate,
+  recordSubscription,
   updateCruiseLowerings
 } = require('../../../lib/access_control');
 
@@ -39,6 +40,8 @@ const {
   cruiseUpdatePayload,
   cruiseUpdatePermissionsPayload
 } = require('../../../lib/validations');
+
+const { passRecordId } = require('../../../lib/conventions');
 
 const {
   rmPath,
@@ -111,8 +114,8 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newCruises');
-    server.subscription('/ws/status/updateCruises');
+    server.subscription('/ws/status/newCruises', recordSubscription('cruise'));
+    server.subscription('/ws/status/updateCruises', recordSubscription('cruise'));
 
     server.route({
       method: 'GET',
@@ -633,6 +636,8 @@ exports.plugin = {
           return Boom.serverUnavailable('database error', err);
         }
 
+        await passRecordId(db, 'cruise', cruise);
+
         try {
           Fs.mkdirSync(cruisePath + '/' + result.insertedId);
         }
@@ -816,12 +821,15 @@ exports.plugin = {
 
         updatedCruise = _renameAndClearFields(updatedCruise);
 
+        if (request.payload.cruise_id) {
+          await passRecordId(db, 'cruise', updatedCruise);
+        }
+
         server.publish('/ws/status/updateCruises', updatedCruise);
 
         const loweringQuery = { start_ts: { '$gte': updatedCruise.start_ts }, stop_ts: { '$lt': updatedCruise.stop_ts } };
 
         try {
-          console.error('here 2');
           const cruiseLowerings = await db.collection(loweringsTable).find(loweringQuery).toArray();
           // console.log(cruiseLowerings);
           cruiseLowerings.forEach((lowering) => {

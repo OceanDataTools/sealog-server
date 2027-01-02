@@ -22,7 +22,7 @@ const { expandEventTemplates } = require('../../../lib/template_vocab');
 // allowFutureEvents is read at request time (not destructured) so it can be toggled in tests
 const ServerSettings = require('../../../config/server_settings');
 
-const { canAccess } = require('../../../lib/access_control');
+const { canAccess, canAccessEvent, eventSubscription, publishEvent } = require('../../../lib/access_control');
 
 const {
   authorizationHeader,
@@ -78,9 +78,9 @@ exports.plugin = {
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: (server, options) => {
 
-    server.subscription('/ws/status/newEvents');
-    server.subscription('/ws/status/updateEvents');
-    server.subscription('/ws/status/deleteEvents');
+    server.subscription('/ws/status/newEvents', eventSubscription);
+    server.subscription('/ws/status/updateEvents', eventSubscription);
+    server.subscription('/ws/status/deleteEvents', eventSubscription);
 
     server.route({
       method: 'GET',
@@ -110,7 +110,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        const query = buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
+        const query = await buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
         const limit = (request.query.limit) ? request.query.limit : 0;
         const offset = (request.query.offset) ? request.query.offset : 0;
         const sort = (request.query.sort === 'newest') ? { ts: -1 } : { ts: 1 };
@@ -238,7 +238,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        const query = buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
+        const query = await buildEventsQuery(request, cruise.start_ts, cruise.stop_ts);
 
         let results = [];
 
@@ -348,7 +348,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        const query = buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
+        const query = await buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
         const limit = (request.query.limit) ? request.query.limit : 0;
         const offset = (request.query.offset) ? request.query.offset : 0;
         const sort = (request.query.sort === 'newest') ? { ts: -1 } : { ts: 1 };
@@ -476,7 +476,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        const query = buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
+        const query = await buildEventsQuery(request, lowering.start_ts, lowering.stop_ts);
 
         let results = [];
 
@@ -602,7 +602,7 @@ exports.plugin = {
             return Boom.serverUnavailable('database error');
           }
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           query._id = datasourceIDs;
           const limit = (request.query.limit) ? request.query.limit : 0;
           const offset = (request.query.offset) ? request.query.offset : 0;
@@ -628,7 +628,7 @@ exports.plugin = {
         }
         else {
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           const limit = (request.query.limit) ? request.query.limit : 0;
           const offset = (request.query.offset) ? request.query.offset : 0;
           const sort = (request.query.sort === 'newest') ? { ts: -1 } : { ts: 1 };
@@ -728,7 +728,7 @@ exports.plugin = {
             return Boom.serverUnavailable('database error');
           }
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           query._id = datasourceIDs;
 
           try {
@@ -745,7 +745,7 @@ exports.plugin = {
         }
         else {
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
 
           try {
             const results = await db.collection(eventsTable).find(query).toArray();
@@ -796,6 +796,10 @@ exports.plugin = {
 
           if (!result) {
             return Boom.notFound('No record found for id: ' + request.params.id );
+          }
+
+          if (!await canAccessEvent(db, result, request)) {
+            return Boom.unauthorized('User not authorized to retrieve this event');
           }
 
           result = _renameAndClearFields(result, request.query.template_refs);
@@ -942,7 +946,7 @@ exports.plugin = {
           const diff = (new Date().getTime() - event.ts.getTime()) / 1000;
           const publishNew = publish && Math.abs(Math.round(diff)) < THRESHOLD || THRESHOLD === 0;
           if (publishNew) {
-            server.publish('/ws/status/newEvents', event);
+            await publishEvent(server, '/ws/status/newEvents', event, event.ts);
           }
 
           return h.response({ ...result, insertedEvent: event }).code(201);
@@ -1092,7 +1096,8 @@ exports.plugin = {
           const updatedEvent = _renameAndClearFields(result);
 
           if (time_change) {
-            server.publish('/ws/status/deleteEvents', updatedEvent);
+            // As it was, for the clients that could see it at its previous time
+            await publishEvent(server, '/ws/status/deleteEvents', _renameAndClearFields(previousEvent), previousEvent.ts);
 
             // delete any aux_data
             const aux_data_query = { event_id: updatedEvent.id };
@@ -1102,11 +1107,11 @@ exports.plugin = {
             await db.collection(eventAuxDataTable).deleteMany(aux_data_query);
             // console.log(del_results);
 
-            server.publish('/ws/status/newEvents', updatedEvent);
+            await publishEvent(server, '/ws/status/newEvents', updatedEvent, updatedEvent.ts);
 
           }
           else {
-            server.publish('/ws/status/updateEvents', updatedEvent);
+            await publishEvent(server, '/ws/status/updateEvents', updatedEvent, updatedEvent.ts);
           }
 
           return h.response().code(204);
@@ -1191,7 +1196,7 @@ exports.plugin = {
             return Boom.serverUnavailable('database error');
           }
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           query._id = datasourceIDs;
           const limit = (request.query.limit) ? request.query.limit : 0;
           const offset = (request.query.offset) ? request.query.offset : 0;
@@ -1237,7 +1242,7 @@ exports.plugin = {
         }
         else {
 
-          const query = buildEventsQuery(request);
+          const query = await buildEventsQuery(request);
           const limit = (request.query.limit) ? request.query.limit : 0;
           const offset = (request.query.offset) ? request.query.offset : 0;
           const sort = (request.query.sort === 'newest') ? { ts: -1 } : { ts: 1 };
@@ -1362,7 +1367,7 @@ exports.plugin = {
           return Boom.serverUnavailable('database error');
         }
 
-        server.publish('/ws/status/deleteEvents', _renameAndClearFields(event));
+        await publishEvent(server, '/ws/status/deleteEvents', _renameAndClearFields(event), event.ts);
 
         return h.response().code(204);
       },
