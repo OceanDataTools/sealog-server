@@ -33,7 +33,7 @@ exports.plugin = {
         email: 'guest@notarealserver.com',
         password: await hashedPassword(''),
         last_login: new Date(),
-        roles: ['event_manager', 'event_logger', 'event_watcher'],
+        roles: ['event_watcher'], // has no password, so it only gets to look
         system_user: true,
         disabled: false,
         loginToken: randomAsciiString(20)

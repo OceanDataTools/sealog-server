@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.8.1 (2027-01-02)
+
+### Features
+
+* The roles of self-registered users can be set with `SEALOG_SERVER_REGISTERING_USER_ROLES`, e.g. to just `event_watcher` on a view-only server. The default is still `event_watcher` and `event_logger`
+
+### Changed
+
+* The `guest` user of a new install, and of the demos, can only view. It has no password, and could add, edit and delete events
+* Dependencies updated for security alerts: `js-yaml` 4.4.1, and the development tools `cross-spawn`, `minimatch` and `nodemon`. Also `nodemailer` 10.6.11, and `pylint`, `pymongo`, `PyYAML` and `urllib3` for the Python scripts. The remaining alerts for `mongodb` need its version 7, a major update planned for later. They concern `mongodb+srv://` addresses and OIDC logins, which Sealog's default setup doesn't use
+
+### Upgrade Notes
+
+* **Check the `guest` user's roles**, above all on servers that can be reached from the internet. Upgrading doesn't change existing users, and until now `guest` was created with `event_manager` and `event_logger`. Unless people log events as `guest`, leave it only `event_watcher`. The web clients' `SEALOG_DISABLE_EVENT_LOGGING` only hides the logging pages; the server still accepts events from users whose roles allow them. See "Set up a view-only server" in `INSTALL.md` and [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-4h3r-r7mg-87gx)
+* To use `SEALOG_SERVER_REGISTERING_USER_ROLES`, copy the `registeringUserRoles` line from `config/server_settings.js.dist` to `config/server_settings.js`
+
 ## 2.8.0 (2027-01-02)
 
 **This release fixes serious security problems. Upgrade as soon as you can**, and update `config/manifest.js` and the web clients with it: see the upgrade notes below and [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-9gr6-mp37-q3m6). It includes the fixes of 2.7.1.

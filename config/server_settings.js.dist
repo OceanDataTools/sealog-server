@@ -10,8 +10,8 @@ const reCaptchaSecret = process.env.SEALOG_SERVER_RECAPTCHA_SECRET || null;
 // Disable registering users, requires Sealog admin user to enable the accounts prior to use
 const disableRegisteringUsers = process.env.SEALOG_SERVER_DISABLE_REGISTERING_USERS ? process.env.SEALOG_SERVER_DISABLE_REGISTERING_USERS.toLowerCase() === 'true' : false;
 
-// Default roles of self-registering users
-const registeringUserRoles = ['event_watcher', 'event_logger'];
+// Roles of self-registering users. Use only event_watcher on a view-only server
+const registeringUserRoles = process.env.SEALOG_SERVER_REGISTERING_USER_ROLES ? process.env.SEALOG_SERVER_REGISTERING_USER_ROLES.split(',').map((role) => role.trim()).filter(Boolean) : ['event_watcher', 'event_logger'];
 
 // Activate per-cruise/per-lowering access permissions
 const useAccessControl = process.env.SEALOG_SERVER_USE_ACCESS_CONTROL ? process.env.SEALOG_SERVER_USE_ACCESS_CONTROL.toLowerCase() === 'true' : false;

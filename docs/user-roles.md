@@ -12,6 +12,8 @@ A user can have several roles, and may do what any of them allows. After a user'
 | `event_watcher` | Viewing events, cruises and lowerings |
 | `power_logger` | Logging events, including with admin-only event templates. Can't edit templates |
 
+Every role except `event_watcher` can add events. For accounts that should only view, use `event_watcher` alone. The `guest` user has no password and, since 2.8.1, only this role on new installs. See "Set up a view-only server" in `INSTALL.md`.
+
 Cruise managers and template managers are typically visiting scientists who may not have been trained on Sealog. These roles leave out anything that could damage a cruise's record.
 
 Only admins can create, edit and delete system event templates. Those marked admin-only are listed just for admins and power loggers.
