@@ -2,12 +2,12 @@ const Boom = require('@hapi/boom');
 
 const {
   authorizationHeader,
-  idConventionCreatePayload,
-  idConventionImportPayload,
-  idConventionParam,
-  idConventionResponse,
-  idConventionsResponse,
-  idConventionUpdatePayload,
+  conventionCreatePayload,
+  conventionImportPayload,
+  conventionParam,
+  conventionResponse,
+  conventionsResponse,
+  conventionUpdatePayload,
   sequenceImportResponse,
   sequenceNextQuery,
   sequenceNextResponse
@@ -22,31 +22,31 @@ const {
   RECORD_CONVENTIONS,
   conventionError,
   findConvention,
-  idConventionsTable,
+  conventionsTable,
   recordSequence,
   templatesUsingPattern
-} = require('../../../lib/id_conventions');
+} = require('../../../lib/conventions');
 
 // Names the routes below use as path segments
 const RESERVED_NAMES = ['export', 'import'];
 
-const notFound = (name) => Boom.notFound(`No ID convention named ${name}`);
+const notFound = (name) => Boom.notFound(`No convention named ${name}`);
 
-const UPDATES = '/ws/status/updateIdConventions';
+const UPDATES = '/ws/status/updateConventions';
 
 exports.plugin = {
-  name: 'routes-api-id_conventions',
+  name: 'routes-api-conventions',
   dependencies: ['hapi-mongodb', '@hapi/nes'],
   register: async (server, options) => {
 
-    await ensureCollectionIndexes(server.mongo.db, idConventionsTable);
+    await ensureCollectionIndexes(server.mongo.db, conventionsTable);
 
     server.subscription(UPDATES);
 
     const listConventions = async (request) => {
 
       try {
-        return await request.mongo.db.collection(idConventionsTable).find({}, { projection: { _id: 0 } }).sort({ name: 1 }).toArray();
+        return await request.mongo.db.collection(conventionsTable).find({}, { projection: { _id: 0 } }).sort({ name: 1 }).toArray();
       }
       catch (err) {
         return sequenceErrorResponse(err);
@@ -55,7 +55,7 @@ exports.plugin = {
 
     server.route({
       method: 'GET',
-      path: '/id_conventions',
+      path: '/conventions',
       handler: listConventions,
       config: {
         auth: {
@@ -66,19 +66,19 @@ exports.plugin = {
         },
         response: {
           status: {
-            200: idConventionsResponse
+            200: conventionsResponse
           }
         },
-        description: 'Return the ID conventions',
+        description: 'Return the conventions',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>all users</strong></p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'GET',
-      path: '/id_conventions/export',
+      path: '/conventions/export',
       handler: listConventions,
       config: {
         auth: {
@@ -90,19 +90,19 @@ exports.plugin = {
         },
         response: {
           status: {
-            200: idConventionsResponse
+            200: conventionsResponse
           }
         },
-        description: 'Export the ID conventions',
+        description: 'Export the conventions',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'POST',
-      path: '/id_conventions/import',
+      path: '/conventions/import',
       async handler(request) {
 
         const db = request.mongo.db;
@@ -118,7 +118,7 @@ exports.plugin = {
           }
 
           for (const { name, ...fields } of request.payload) {
-            const result = await db.collection(idConventionsTable).updateOne({ name }, { $set: fields }, { upsert: true });
+            const result = await db.collection(conventionsTable).updateOne({ name }, { $set: fields }, { upsert: true });
             (result.upsertedCount ? report.created : report.updated).push(name);
             server.publish(UPDATES, { name });
           }
@@ -136,24 +136,24 @@ exports.plugin = {
         },
         validate: {
           headers: authorizationHeader,
-          payload: idConventionImportPayload
+          payload: conventionImportPayload
         },
         response: {
           status: {
             200: sequenceImportResponse
           }
         },
-        description: 'Import ID conventions',
+        description: 'Import conventions',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>\
           <p>Creates each convention, or replaces the one with the same name. A sequence one names must exist.</p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'GET',
-      path: '/id_conventions/{name}',
+      path: '/conventions/{name}',
       async handler(request) {
 
         try {
@@ -169,23 +169,23 @@ exports.plugin = {
         },
         validate: {
           headers: authorizationHeader,
-          params: idConventionParam
+          params: conventionParam
         },
         response: {
           status: {
-            200: idConventionResponse
+            200: conventionResponse
           }
         },
-        description: 'Return an ID convention',
+        description: 'Return a convention',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>all users</strong></p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'POST',
-      path: '/id_conventions',
+      path: '/conventions',
       async handler(request, h) {
 
         const { name } = request.payload;
@@ -199,10 +199,10 @@ exports.plugin = {
             return Boom.badRequest(error);
           }
 
-          await request.mongo.db.collection(idConventionsTable).insertOne({ ...request.payload });
+          await request.mongo.db.collection(conventionsTable).insertOne({ ...request.payload });
         }
         catch (err) {
-          return err.code === 11000 ? Boom.conflict(`An ID convention named ${name} already exists`) : sequenceErrorResponse(err);
+          return err.code === 11000 ? Boom.conflict(`A convention named ${name} already exists`) : sequenceErrorResponse(err);
         }
 
         server.publish(UPDATES, { name });
@@ -215,26 +215,26 @@ exports.plugin = {
         },
         validate: {
           headers: authorizationHeader,
-          payload: idConventionCreatePayload
+          payload: conventionCreatePayload
         },
         response: {
           status: {
-            201: idConventionResponse
+            201: conventionResponse
           }
         },
-        description: 'Create an ID convention',
+        description: 'Create a convention',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>\
           <p>Clients warn about a value that doesn\'t match <strong>pattern</strong> (a regular expression, without \
           slashes), showing <strong>hint</strong> and <strong>example</strong>. It can still be saved. Text options of \
           event templates name the convention in <strong>event_option_pattern</strong>.</p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'PATCH',
-      path: '/id_conventions/{name}',
+      path: '/conventions/{name}',
       async handler(request, h) {
 
         const db = request.mongo.db;
@@ -251,7 +251,7 @@ exports.plugin = {
             return Boom.badRequest(error);
           }
 
-          await db.collection(idConventionsTable).updateOne({ name }, { $set: request.payload });
+          await db.collection(conventionsTable).updateOne({ name }, { $set: request.payload });
         }
         catch (err) {
           return sequenceErrorResponse(err);
@@ -267,26 +267,26 @@ exports.plugin = {
         },
         validate: {
           headers: authorizationHeader,
-          params: idConventionParam,
-          payload: idConventionUpdatePayload
+          params: conventionParam,
+          payload: conventionUpdatePayload
         },
         response: {
           status: {}
         },
-        description: 'Update an ID convention',
+        description: 'Update a convention',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>\
           <p><strong>cruise_id</strong> and <strong>lowering_id</strong> can name a <strong>sequence</strong> to \
           suggest the IDs of new cruises and lowerings from, instead of having a pattern. A cruise\'s sequence must be \
           global, without {cruise_id} or {lowering_id} in its format. A lowering\'s can be global or per cruise, \
           without {lowering_id}.</p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'DELETE',
-      path: '/id_conventions/{name}',
+      path: '/conventions/{name}',
       async handler(request, h) {
 
         const db = request.mongo.db;
@@ -303,7 +303,7 @@ exports.plugin = {
             return Boom.conflict(`${name} is used by event templates: ${names}. Change their options first`);
           }
 
-          const result = await db.collection(idConventionsTable).deleteOne({ name });
+          const result = await db.collection(conventionsTable).deleteOne({ name });
           if (!result.deletedCount) {
             return notFound(name);
           }
@@ -322,23 +322,23 @@ exports.plugin = {
         },
         validate: {
           headers: authorizationHeader,
-          params: idConventionParam
+          params: conventionParam
         },
         response: {
           status: {}
         },
-        description: 'Delete an ID convention',
+        description: 'Delete a convention',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>\
           <p>Refused (409) while event templates use it. <strong>cruise_id</strong> and <strong>lowering_id</strong> \
           can\'t be deleted.</p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
 
     server.route({
       method: 'GET',
-      path: '/id_conventions/{name}/next',
+      path: '/conventions/{name}/next',
       async handler(request) {
 
         const db = request.mongo.db;
@@ -363,7 +363,7 @@ exports.plugin = {
         },
         validate: {
           headers: authorizationHeader,
-          params: idConventionParam,
+          params: conventionParam,
           query: sequenceNextQuery
         },
         response: {
@@ -378,7 +378,7 @@ exports.plugin = {
           starting at <strong>ts</strong> (default now), skipping IDs already in use. The number is taken when a record \
           with an ID in the sequence\'s format is saved. 404 without a sequence; 400 when it needs a cruise and none \
           covers ts.</p>',
-        tags: ['id_conventions','api']
+        tags: ['conventions','api']
       }
     });
   }

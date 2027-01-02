@@ -31,7 +31,7 @@ const {
   templatesUsingSequence
 } = require('../../../lib/sequences');
 
-const { RECORD_CONVENTIONS, conventionsUsingSequence } = require('../../../lib/id_conventions');
+const { RECORD_CONVENTIONS, conventionsUsingSequence } = require('../../../lib/conventions');
 
 // Names the routes below use as path segments
 const RESERVED_NAMES = ['export', 'import'];
@@ -81,7 +81,7 @@ const recordUseError = async (db, updated) => {
   for (const { name } of await conventionsUsingSequence(db, updated.name)) {
     const error = recordSequenceError(RECORD_CONVENTIONS[name], updated);
     if (error) {
-      return Boom.conflict(`${error}. Change the ID convention ${name} first`);
+      return Boom.conflict(`${error}. Change the convention ${name} first`);
     }
   }
 
@@ -388,7 +388,7 @@ exports.plugin = {
 
           const conventions = await conventionsUsingSequence(db, name);
           if (conventions.length) {
-            return Boom.conflict(`${name} is used by ID conventions: ${conventions.map((convention) => convention.name).join(', ')}. Change them first`);
+            return Boom.conflict(`${name} is used by conventions: ${conventions.map((convention) => convention.name).join(', ')}. Change them first`);
           }
 
           const result = await db.collection(sequencesTable).deleteOne({ name });
@@ -420,7 +420,7 @@ exports.plugin = {
         description: 'Delete an ID sequence and its counters',
         notes: '<p>Requires authorization via: <strong>JWT token</strong></p>\
           <p>Available to: <strong>admin</strong></p>\
-          <p>Refused (409) while event templates or ID conventions use it. IDs already on events are unchanged.</p>',
+          <p>Refused (409) while event templates or conventions use it. IDs already on events are unchanged.</p>',
         tags: ['sequences','api']
       }
     });

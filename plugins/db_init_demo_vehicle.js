@@ -10,10 +10,10 @@ const {
 const { filePreProcessor } = require('../lib/utils');
 const { ensureCollectionIndexes } = require('../lib/db_indexes');
 const { currentCruise, currentLowering } = require('../lib/demo');
-const { idConventionsTable } = require('../lib/id_conventions');
+const { conventionsTable } = require('../lib/conventions');
 const { sequenceCountersTable, sequencesTable } = require('../lib/sequences');
 const { applyVocabulary, setVisibility } = require('../lib/vocabularies');
-const DemoIdConventions = require('../demo/demo_vehicle_id_conventions.json');
+const DemoConventions = require('../demo/demo_vehicle_conventions.json');
 const DemoSequences = require('../demo/demo_vehicle_sequences.json');
 const DemoVocabularies = require('../demo/demo_vehicle_vocabularies.json');
 
@@ -174,10 +174,10 @@ exports.plugin = {
       throw (err);
     }
 
-    console.log('Resetting ID Conventions');
+    console.log('Resetting Conventions');
     try {
-      await db.collection(idConventionsTable).deleteMany({});
-      await db.collection(idConventionsTable).insertMany(DemoIdConventions.map((convention) => ({ ...convention })));
+      await db.collection(conventionsTable).deleteMany({});
+      await db.collection(conventionsTable).insertMany(DemoConventions.map((convention) => ({ ...convention })));
     }
     catch (err) {
       console.error('CREATE ERROR:', err.code);

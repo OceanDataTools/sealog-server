@@ -47,7 +47,7 @@ const {
   loweringUpdatePermissionsPayload
 } = require('../../../lib/validations');
 
-const { passRecordId } = require('../../../lib/id_conventions');
+const { passRecordId } = require('../../../lib/conventions');
 
 const flattenLoweringObjs = (lowering_objs) => {
 

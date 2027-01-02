@@ -11,7 +11,7 @@ const { usersTable, eventsTable, eventTemplatesTable, cruisesTable, loweringsTab
 const { formatId, parseFormat, parseId, sequenceCountersTable, sequencesTable } = require('../lib/sequences');
 const { loadSeedBundle } = require('../lib/vocabularies');
 const DemoSequences = require('../demo/demo_sequences.json');
-const DemoIdConventions = require('../demo/demo_vessel_id_conventions.json');
+const DemoConventions = require('../demo/demo_vessel_conventions.json');
 const DemoVesselTemplates = require('../demo/FKt230303_eventTemplates.json');
 
 describe('ID sequences', () => {
@@ -885,7 +885,7 @@ describe('ID sequences', () => {
       }
 
       // Bottle Fired checks its bottle number against one of them
-      expect((await request('POST', '/id_conventions/import', adminJwt, DemoIdConventions)).statusCode).to.equal(200);
+      expect((await request('POST', '/conventions/import', adminJwt, DemoConventions)).statusCode).to.equal(200);
 
       const addDemoTemplate = async (name) => {
 

@@ -15,7 +15,7 @@ const {
 } = require('../../../lib/validations');
 
 const { expandTemplates, prepareOptions, prepareStaticValues } = require('../../../lib/template_vocab');
-const { prepareOptionPatterns } = require('../../../lib/id_conventions');
+const { prepareOptionPatterns } = require('../../../lib/conventions');
 const { prepareSequenceOptions } = require('../../../lib/sequences');
 
 // Whether the template is one only admins may create, edit or delete. Admin-only
@@ -270,7 +270,7 @@ exports.plugin = {
           <strong>event_option_vocab: { collection: \'L22\', terms: [\'TOOL0058\', ...] }</strong>. \
           Leave out <strong>terms</strong> for every term shown on this server; static text lists exactly one term. \
           The values are filled in when templates are returned; any sent for such an option are ignored.</p>\
-          <p>A <strong>text</strong> option can name an ID convention in <strong>event_option_pattern</strong>: \
+          <p>A <strong>text</strong> option can name a convention in <strong>event_option_pattern</strong>: \
           clients warn about a value that doesn\'t match its pattern.</p>\
           <p>A <strong>sequence</strong> option takes an ID from a sequence (<strong>event_option_sequence</strong>: \
           its name), filled in when events are saved. With <strong>event_option_sequence_new_when</strong> \

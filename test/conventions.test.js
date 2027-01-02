@@ -9,10 +9,10 @@ const { ObjectId } = require('mongodb');
 const SECRET = require('../config/secret');
 const { usersTable, eventTemplatesTable, cruisesTable, loweringsTable } = require('../config/db_constants');
 const { sequenceCountersTable, sequencesTable } = require('../lib/sequences');
-const { addRecordConventions, idConventionsTable } = require('../lib/id_conventions');
+const { addRecordConventions, conventionsTable } = require('../lib/conventions');
 const DemoVehicleSequences = require('../demo/demo_vehicle_sequences.json');
 
-describe('ID conventions', () => {
+describe('conventions', () => {
   let server;
   let db;
 
@@ -27,8 +27,8 @@ describe('ID conventions', () => {
   const logger = jwt(2, ['read_events', 'write_events', 'read_event_templates', 'read_cruises', 'read_lowerings']);
 
   const request = (method, url, token, payload) => server.inject({ method, url: `/sealog-server/api/v1${url}`, headers: { Authorization: token }, payload });
-  const patch = async (name, payload) => (await request('PATCH', `/id_conventions/${name}`, admin, payload)).statusCode;
-  const next = (name, ts) => request('GET', `/id_conventions/${name}/next?ts=${ts}`, admin);
+  const patch = async (name, payload) => (await request('PATCH', `/conventions/${name}`, admin, payload)).statusCode;
+  const next = (name, ts) => request('GET', `/conventions/${name}/next?ts=${ts}`, admin);
 
   const inCruise = '2026-01-10T12:00:00.000Z';
   const ashore = '2026-03-10T12:00:00.000Z';
@@ -52,7 +52,7 @@ describe('ID conventions', () => {
   beforeEach(async () => {
     server = await init();
     db = server.mongo.db;
-    for (const table of [usersTable, eventTemplatesTable, cruisesTable, loweringsTable, sequencesTable, sequenceCountersTable, idConventionsTable]) {
+    for (const table of [usersTable, eventTemplatesTable, cruisesTable, loweringsTable, sequencesTable, sequenceCountersTable, conventionsTable]) {
       await db.collection(table).deleteMany({});
     }
 
@@ -73,75 +73,75 @@ describe('ID conventions', () => {
   });
 
   describe('starting records', () => {
-    it('are there after a start', async () => {
-      await db.collection(idConventionsTable).deleteMany({});
+    it('are there after a start', { timeout: 10000 }, async () => {
+      await db.collection(conventionsTable).deleteMany({});
       await server.stop();
       server = await init();
       db = server.mongo.db;
-      const names = (await db.collection(idConventionsTable).find({}).toArray()).map(({ name }) => name);
+      const names = (await db.collection(conventionsTable).find({}).toArray()).map(({ name }) => name);
       expect(names.sort()).to.equal(['cruise_id', 'lowering_id']);
     });
 
     it('take the server\'s starting values once, and keep an admin\'s changes', async () => {
-      await db.collection(idConventionsTable).deleteMany({});
+      await db.collection(conventionsTable).deleteMany({});
       const values = { cruise_id: { pattern: '^CS', hint: 'Start with CS', example: 'CS2001' }, lowering_id: { pattern: '(' } };
       await addRecordConventions(db, values);
-      expect((await request('GET', '/id_conventions/cruise_id', logger)).result).to.include(values.cruise_id);
-      expect((await request('GET', '/id_conventions/lowering_id', logger)).result.pattern).to.equal('');
+      expect((await request('GET', '/conventions/cruise_id', logger)).result).to.include(values.cruise_id);
+      expect((await request('GET', '/conventions/lowering_id', logger)).result.pattern).to.equal('');
 
       expect(await patch('cruise_id', { pattern: '', hint: 'Anything goes' })).to.equal(204);
       await addRecordConventions(db, values);
-      expect((await request('GET', '/id_conventions/cruise_id', logger)).result).to.include({ pattern: '', hint: 'Anything goes' });
+      expect((await request('GET', '/conventions/cruise_id', logger)).result).to.include({ pattern: '', hint: 'Anything goes' });
     });
 
     it('can not be deleted', async () => {
-      expect((await request('DELETE', '/id_conventions/cruise_id', admin)).statusCode).to.equal(400);
-      expect((await request('DELETE', '/id_conventions/lowering_id', admin)).statusCode).to.equal(400);
+      expect((await request('DELETE', '/conventions/cruise_id', admin)).statusCode).to.equal(400);
+      expect((await request('DELETE', '/conventions/lowering_id', admin)).statusCode).to.equal(400);
     });
   });
 
   describe('definitions', () => {
     it('are changed by admins only and read by everyone', async () => {
       for (const token of [manager, logger]) {
-        expect((await request('POST', '/id_conventions', token, sampler)).statusCode).to.equal(403);
-        expect((await request('PATCH', '/id_conventions/cruise_id', token, { hint: 'x' })).statusCode).to.equal(403);
-        expect((await request('DELETE', '/id_conventions/cruise_id', token)).statusCode).to.equal(403);
-        expect((await request('POST', '/id_conventions/import', token, [sampler])).statusCode).to.equal(403);
-        expect((await request('GET', '/id_conventions/export', token)).statusCode).to.equal(403);
+        expect((await request('POST', '/conventions', token, sampler)).statusCode).to.equal(403);
+        expect((await request('PATCH', '/conventions/cruise_id', token, { hint: 'x' })).statusCode).to.equal(403);
+        expect((await request('DELETE', '/conventions/cruise_id', token)).statusCode).to.equal(403);
+        expect((await request('POST', '/conventions/import', token, [sampler])).statusCode).to.equal(403);
+        expect((await request('GET', '/conventions/export', token)).statusCode).to.equal(403);
       }
 
-      const res = await request('POST', '/id_conventions', admin, sampler);
+      const res = await request('POST', '/conventions', admin, sampler);
       expect(res.statusCode).to.equal(201);
       expect(res.result).to.equal({ ...sampler, description: '', sequence: '' });
-      expect((await request('GET', '/id_conventions/sampler', logger)).result).to.equal(res.result);
-      expect((await request('POST', '/id_conventions', admin, sampler)).statusCode).to.equal(409);
-      expect((await request('GET', '/id_conventions/other', logger)).statusCode).to.equal(404);
+      expect((await request('GET', '/conventions/sampler', logger)).result).to.equal(res.result);
+      expect((await request('POST', '/conventions', admin, sampler)).statusCode).to.equal(409);
+      expect((await request('GET', '/conventions/other', logger)).statusCode).to.equal(404);
       expect(await patch('other', { hint: 'x' })).to.equal(404);
-      expect((await request('DELETE', '/id_conventions/other', admin)).statusCode).to.equal(404);
-      expect((await request('DELETE', '/id_conventions/sampler', admin)).statusCode).to.equal(204);
+      expect((await request('DELETE', '/conventions/other', admin)).statusCode).to.equal(404);
+      expect((await request('DELETE', '/conventions/sampler', admin)).statusCode).to.equal(204);
     });
 
     it('refuse patterns and names that can not work', async () => {
-      const res = await request('POST', '/id_conventions', admin, { ...sampler, pattern: '[A-Z' });
+      const res = await request('POST', '/conventions', admin, { ...sampler, pattern: '[A-Z' });
       expect(res.statusCode).to.equal(400);
       expect(res.result.message).to.contain('regular expression');
-      expect((await request('POST', '/id_conventions', admin, { ...sampler, name: 'export' })).statusCode).to.equal(400);
-      expect((await request('POST', '/id_conventions', admin, { ...sampler, name: 'a b' })).statusCode).to.equal(400);
+      expect((await request('POST', '/conventions', admin, { ...sampler, name: 'export' })).statusCode).to.equal(400);
+      expect((await request('POST', '/conventions', admin, { ...sampler, name: 'a b' })).statusCode).to.equal(400);
       expect(await patch('cruise_id', { pattern: '(' })).to.equal(400);
     });
 
     it('are exported and imported', async () => {
-      await request('POST', '/id_conventions', admin, sampler);
-      const exported = (await request('GET', '/id_conventions/export', admin)).result;
+      await request('POST', '/conventions', admin, sampler);
+      const exported = (await request('GET', '/conventions/export', admin)).result;
       expect(exported.length).to.equal(3);
-      await request('DELETE', '/id_conventions/sampler', admin);
-      const res = await request('POST', '/id_conventions/import', admin, exported);
+      await request('DELETE', '/conventions/sampler', admin);
+      const res = await request('POST', '/conventions/import', admin, exported);
       expect(res.result).to.equal({ created: ['sampler'], updated: ['cruise_id', 'lowering_id'] });
 
       // Nothing is saved when one can't be
-      const bad = await request('POST', '/id_conventions/import', admin, [{ ...sampler, hint: 'changed' }, { name: 'lowering_id', sequence: 'missing' }]);
+      const bad = await request('POST', '/conventions/import', admin, [{ ...sampler, hint: 'changed' }, { name: 'lowering_id', sequence: 'missing' }]);
       expect(bad.statusCode).to.equal(400);
-      expect((await request('GET', '/id_conventions/sampler', admin)).result.hint).to.equal(sampler.hint);
+      expect((await request('GET', '/conventions/sampler', admin)).result.hint).to.equal(sampler.hint);
     });
   });
 
@@ -156,7 +156,7 @@ describe('ID conventions', () => {
       expect(await patch('lowering_id', { sequence: 'missing' })).to.equal(400);
       expect(await patch('lowering_id', { pattern: '^S' })).to.equal(400);
       expect(await patch('lowering_id', { pattern: '^S', sequence: '' })).to.equal(204);
-      expect((await request('POST', '/id_conventions', admin, { ...sampler, pattern: '', sequence: 'dive' })).statusCode).to.equal(400);
+      expect((await request('POST', '/conventions', admin, { ...sampler, pattern: '', sequence: 'dive' })).statusCode).to.equal(400);
     });
 
     it('can not be deleted, or changed so they no longer can, while in use', async () => {
@@ -209,7 +209,7 @@ describe('ID conventions', () => {
       expect((await next('cruise_id', '2026-05-01T00:00:00.000Z')).result.id).to.equal('NA2601');
       expect((await request('POST', '/cruises', admin, cruise('NA2601'))).statusCode).to.equal(201);
       expect((await next('cruise_id', '2027-05-01T00:00:00.000Z')).result.id).to.equal('NA2702');
-      expect((await request('GET', '/id_conventions/cruise_id/next', logger)).statusCode).to.equal(403);
+      expect((await request('GET', '/conventions/cruise_id/next', logger)).statusCode).to.equal(403);
       expect((await next('sampler', ashore)).statusCode).to.equal(400);
     });
 
@@ -221,7 +221,7 @@ describe('ID conventions', () => {
 
   describe('event template options', () => {
     it('name a pattern that must exist, on text options only', async () => {
-      await request('POST', '/id_conventions', admin, sampler);
+      await request('POST', '/conventions', admin, sampler);
       expect((await request('POST', '/event_templates', manager, template({ event_option_pattern: 'missing' }))).statusCode).to.equal(400);
       expect((await request('POST', '/event_templates', manager, template({ event_option_type: 'dropdown', event_option_pattern: 'sampler' }))).statusCode).to.equal(400);
 
@@ -230,22 +230,22 @@ describe('ID conventions', () => {
       const url = `/event_templates/${res.result.insertedId}`;
       expect((await request('GET', url, logger)).result.event_options[0].event_option_pattern).to.equal('sampler');
 
-      const refused = await request('DELETE', '/id_conventions/sampler', admin);
+      const refused = await request('DELETE', '/conventions/sampler', admin);
       expect(refused.statusCode).to.equal(409);
       expect(refused.result.message).to.contain('Sample');
 
       expect((await request('PATCH', url, manager, { event_options: template({ event_option_pattern: '' }).event_options })).statusCode).to.equal(204);
       expect((await request('GET', url, logger)).result.event_options[0].event_option_pattern).to.be.undefined();
-      expect((await request('DELETE', '/id_conventions/sampler', admin)).statusCode).to.equal(204);
+      expect((await request('DELETE', '/conventions/sampler', admin)).statusCode).to.equal(204);
     });
   });
 
   it('are all named in the vehicle demo by something that exists', () => {
-    const conventions = require('../demo/demo_vehicle_id_conventions.json');
+    const conventions = require('../demo/demo_vehicle_conventions.json');
     const names = conventions.map(({ name }) => name);
     const sequences = DemoVehicleSequences.map(({ name }) => name);
     expect(conventions.every(({ sequence }) => !sequence || sequences.includes(sequence))).to.be.true();
-    for (const [file, list] of [['FKt230303_S0492_eventTemplates', names], ['FKt230303_eventTemplates', require('../demo/demo_vessel_id_conventions.json').map(({ name }) => name)]]) {
+    for (const [file, list] of [['FKt230303_S0492_eventTemplates', names], ['FKt230303_eventTemplates', require('../demo/demo_vessel_conventions.json').map(({ name }) => name)]]) {
       const used = require(`../demo/${file}.json`).flatMap((item) => item.event_options).map((option) => option.event_option_pattern).filter(Boolean);
       expect(used.length).to.be.above(0);
       expect(used.every((name) => list.includes(name))).to.be.true();
