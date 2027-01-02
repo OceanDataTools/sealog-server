@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 2.8.0 (2026-12-28)
+## 2.8.0 (2027-01-02)
 
 **This release fixes serious security problems. Upgrade as soon as you can**, and update `config/manifest.js` and the web clients with it: see the upgrade notes below and [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-9gr6-mp37-q3m6). It includes the fixes of 2.7.1.
 
