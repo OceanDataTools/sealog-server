@@ -18,7 +18,6 @@
     "email": "guest@notarealserver.com",
     "password": "",
     "roles": [
-      "event_logger",
       "event_watcher"
     ],
     "system_user": true,

@@ -130,6 +130,16 @@ id,cruise_id,lowering_id,ts,event_value,event_author,event_free_text,event_optio
 
 The settings are read at startup, so restart the server after changing them. A `./config/server_settings.js` copied before 2.7.0 needs the `csvColumnOrder` and `csvColumnExclude` lines from `server_settings.js.dist` for either way of setting them to work. Docker installs pass `.env` to the container through the `env_file` block in `docker-compose.yml.dist`.
 
+### Set up a view-only server (optional)
+
+A server on shore is often a copy for viewing only. The web clients' `SEALOG_DISABLE_EVENT_LOGGING` setting only hides the logging pages. What users can change is decided by their roles, and every role except `event_watcher` can add events. On a server that others can reach:
+
+1. Set `SEALOG_SERVER_REGISTERING_USER_ROLES=event_watcher`, so that people who sign up can only view. To approve each new account as well, set `SEALOG_SERVER_DISABLE_REGISTERING_USERS=true`. Restart the server.
+2. In the web client, give `guest` and every other account that should only view just the `event_watcher` role. Servers installed before 2.8.1 have a `guest` account, without a password, that can add, edit and delete events. If the database is copied from the ship, its accounts and roles come with it, so check them after each copy.
+3. Make sure the `admin` account's password is no longer the one it was installed with.
+
+A `./config/server_settings.js` copied before 2.8.1 doesn't read `SEALOG_SERVER_REGISTERING_USER_ROLES`. Copy the `registeringUserRoles` line from `./config/server_settings.js.dist`, or change the roles in the file.
+
 ### Move installation to production location
 
 ```
@@ -164,7 +174,9 @@ cd /opt/sealog-server
 npm start
 ```
 
-**This will start the server in production mode.**  This mode will connect to a mongo database that was already setup for use with sealog-server.  If no database is found, sealog-server will attempt to create it.  Running in production mode for the first time will create an admin account (admin:demo) and 1 regular user account (guest).  There is no password set for the regular account.
+**This will start the server in production mode.**  This mode will connect to a mongo database that was already setup for use with sealog-server.  If no database is found, sealog-server will attempt to create it.  Running in production mode for the first time will create an admin account (admin:demo) and 1 regular user account (guest).  Change the admin account's password right away.  There is no password set for the guest account, which can only view events.
+
+If the server is only for viewing, see [Set up a view-only server (optional)](#set-up-a-view-only-server-optional).
 
 The recommended way to setup Sealog to start at boot is to use Supervisor.  To install Supervisor no Ubuntu:
 
