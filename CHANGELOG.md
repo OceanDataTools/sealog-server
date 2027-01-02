@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## 2.8.1 (unreleased)
+## 2.8.1 (2027-01-02)
 
 ### Features
 
@@ -15,7 +15,7 @@ All notable changes to this project will be documented in this file.
 
 ### Upgrade Notes
 
-* **Check the `guest` user's roles**, above all on servers that can be reached from the internet. Upgrading doesn't change existing users, and until now `guest` was created with `event_manager` and `event_logger`. Unless people log events as `guest`, leave it only `event_watcher`. The web clients' `SEALOG_DISABLE_EVENT_LOGGING` only hides the logging pages; the server still accepts events from users whose roles allow them. See "Set up a view-only server" in `INSTALL.md`
+* **Check the `guest` user's roles**, above all on servers that can be reached from the internet. Upgrading doesn't change existing users, and until now `guest` was created with `event_manager` and `event_logger`. Unless people log events as `guest`, leave it only `event_watcher`. The web clients' `SEALOG_DISABLE_EVENT_LOGGING` only hides the logging pages; the server still accepts events from users whose roles allow them. See "Set up a view-only server" in `INSTALL.md` and [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-4h3r-r7mg-87gx)
 * To use `SEALOG_SERVER_REGISTERING_USER_ROLES`, copy the `registeringUserRoles` line from `config/server_settings.js.dist` to `config/server_settings.js`
 
 ## 2.8.0 (2027-01-02)
