@@ -288,6 +288,113 @@ describe('Users API', () => {
   });
 
   // ───────────────────────────────────────────────
+  // User management by cruise managers
+  // ───────────────────────────────────────────────
+  describe('User management by cruise managers', () => {
+
+    const otherId = new ObjectId('000000000000000000000004');
+
+    const call = async (jwt, method, path, payload) => {
+
+      const res = await server.inject({
+        method,
+        url: '/sealog-server/api/v1/users' + path,
+        headers: { Authorization: 'Bearer ' + jwt },
+        payload
+      });
+
+      return res.statusCode;
+    };
+
+    const create = (jwt, roles) => call(jwt, 'POST', '', {
+      username: 'new', fullname: 'New User', email: 'new@example.com', password: 'secret', roles, resetURL: 'http://localhost/reset/'
+    });
+
+    const getUser = (_id) => db.collection(usersTable).findOne({ _id });
+
+    beforeEach(async () => {
+      await db.collection(usersTable).updateOne({ _id: regularUser._id }, { $set: { roles: ['cruise_manager'] } });
+      await db.collection(usersTable).insertOne({
+        ...regularUser, _id: otherId, username: 'alice', email: 'alice@example.com', roles: ['event_watcher', 'event_logger'], loginToken: 'alicestoken123456789'
+      });
+    });
+
+    it('creates users with the roles cruise managers manage', async () => {
+      expect(await create(cruiseManagerJwt, ['cruise_manager', 'template_manager', 'event_logger'])).to.equal(201);
+    });
+
+    it('refuses to create users with any other role', async () => {
+      for (const role of ['admin', 'event_manager', 'event_watcher', 'power_logger']) {
+        expect(await create(cruiseManagerJwt, ['event_logger', role])).to.equal(400);
+      }
+
+      expect(await db.collection(usersTable).findOne({ username: 'new' })).to.be.null();
+      expect(await create(adminJwt, ['admin'])).to.equal(201);
+    });
+
+    it('adds and removes managed roles, keeping the others', async () => {
+      expect(await call(cruiseManagerJwt, 'PATCH', '/' + otherId, { roles: ['event_watcher', 'template_manager'] })).to.equal(204);
+      expect((await getUser(otherId)).roles).to.equal(['event_watcher', 'template_manager']);
+    });
+
+    it('refuses to add or remove any other role', async () => {
+      for (const roles of [['event_logger'], ['event_watcher', 'event_logger', 'event_manager'], ['event_watcher', 'event_logger', 'admin']]) {
+        expect(await call(cruiseManagerJwt, 'PATCH', '/' + otherId, { roles })).to.equal(400);
+      }
+
+      expect((await getUser(otherId)).roles).to.equal(['event_watcher', 'event_logger']);
+      expect(await call(adminJwt, 'PATCH', '/' + otherId, { roles: ['event_manager'] })).to.equal(204);
+    });
+
+    it('resets the passwords of users who are not admins', async () => {
+      expect(await call(cruiseManagerJwt, 'PATCH', '/' + otherId, { password: 'secret' })).to.equal(204);
+      expect((await getUser(otherId)).password).to.not.equal('hashed');
+    });
+
+    it('refuses to rename, disable, enable or delete users', async () => {
+      const path = '/' + otherId;
+      for (const payload of [{ username: 'eve' }, { fullname: 'Eve' }, { disabled: true }]) {
+        expect(await call(cruiseManagerJwt, 'PATCH', path, payload)).to.equal(400);
+      }
+
+      expect(await call(cruiseManagerJwt, 'DELETE', path)).to.equal(403);
+
+      const user = await getUser(otherId);
+      expect([user.username, user.fullname, user.disabled]).to.equal(['alice', 'Bob Smith', false]);
+
+      expect(await call(adminJwt, 'PATCH', path, { disabled: true })).to.equal(204);
+      expect(await call(cruiseManagerJwt, 'PATCH', path, { disabled: false })).to.equal(400);
+    });
+
+    it('accepts unchanged values, as the user form sends the whole record', async () => {
+      const { username, fullname, system_user, disabled } = await getUser(otherId);
+      expect(await call(cruiseManagerJwt, 'PATCH', '/' + otherId, { username, fullname, system_user, disabled, roles: ['event_watcher'], password: 'secret' })).to.equal(204);
+    });
+
+    it('lets cruise managers change their own names', async () => {
+      expect(await call(cruiseManagerJwt, 'PATCH', '/' + regularUser._id, { username: 'bobby', fullname: 'Bobby' })).to.equal(204);
+    });
+
+    it('refuses to edit or delete admins', async () => {
+      expect(await call(cruiseManagerJwt, 'PATCH', '/' + adminUser._id, { password: 'secret' })).to.equal(400);
+      expect(await call(cruiseManagerJwt, 'PATCH', '/' + adminUser._id, { disabled: true })).to.equal(400);
+      expect(await call(cruiseManagerJwt, 'DELETE', '/' + adminUser._id)).to.equal(403);
+
+      const admin = await getUser(adminUser._id);
+      expect(admin.password).to.equal('hashed');
+      expect(admin.disabled).to.be.false();
+    });
+
+    it('refuses other users changing their own roles', async () => {
+      await db.collection(usersTable).updateOne({ _id: regularUser._id }, { $set: { roles: regularUser.roles } });
+
+      expect(await call(regularJwt, 'PATCH', '/' + regularUser._id, { roles: ['event_logger', 'cruise_manager'] })).to.equal(400);
+      expect(await call(regularJwt, 'PATCH', '/' + regularUser._id, { fullname: 'Bob', roles: ['event_logger'] })).to.equal(204);
+      expect((await getUser(regularUser._id)).roles).to.equal(['event_logger']);
+    });
+  });
+
+  // ───────────────────────────────────────────────
   // DELETE /users/{id}
   // ───────────────────────────────────────────────
   describe('DELETE /users/{id}', () => {
