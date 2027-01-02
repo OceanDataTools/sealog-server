@@ -14,6 +14,8 @@ const {
   authorizationHeader
 } = require('../lib/validations');
 
+const { pathInside, uploadFolder } = require('../lib/utils');
+
 const { canEdit, isAdmin } = require('../lib/access_control');
 
 const { cruisesTable, loweringsTable } = require('../config/db_constants');
@@ -22,11 +24,22 @@ const IMAGE_ROUTE = '/files/images';
 const CRUISE_ROUTE = '/files/cruises';
 const LOWERING_ROUTE = '/files/lowerings';
 
+// The path a request may change, or a 400 when the request names one it may not
+const checkPath = (path) => {
+
+  if (!path) {
+    throw Boom.badRequest('Invalid file path');
+  }
+
+  return path;
+};
+
 const handleFileUpload = (path, file, prefix = '') => {
 
   return new Promise((resolve, reject) => {
 
-    const filename = prefix + file.hapi.filename;
+    // Only the name, as clients can send a path
+    const filename = prefix + Path.basename(file.hapi.filename);
     const data = file._data;
 
     Fs.writeFile(path + '/' + filename, data, (err) => {
@@ -101,7 +114,7 @@ const filePayload = Joi.object({
 }).label('filePayload');
 
 const filepondFileParam = Joi.object({
-  id: Joi.string().length(24).optional()
+  id: Joi.string().hex().length(24).optional()
 }).label('filepondFileParam');
 
 const filepondFilePayload = Joi.object({
@@ -194,7 +207,7 @@ exports.plugin = {
       path: CRUISE_ROUTE + '/filepond/revert',
       async handler(request, h) {
 
-        await handleFolderDelete(Path.join(Tmp.tmpdir, request.payload));
+        await handleFolderDelete(checkPath(uploadFolder(request.payload)));
         return h.response().code(204);
       },
       config: {
@@ -215,7 +228,7 @@ exports.plugin = {
       path: CRUISE_ROUTE + '/{file*}',
       async handler(request, h) {
 
-        const filePath = Path.join(cruisePath, request.params.file);
+        const filePath = checkPath(pathInside(cruisePath, request.params.file));
         await handleFileDelete(filePath);
         return h.response().code(204);
       },
@@ -339,7 +352,7 @@ exports.plugin = {
       path: LOWERING_ROUTE + '/filepond/revert',
       async handler(request, h) {
 
-        await handleFolderDelete(Path.join(Tmp.tmpdir, request.payload));
+        await handleFolderDelete(checkPath(uploadFolder(request.payload)));
         return h.response().code(204);
       },
       config: {
@@ -360,7 +373,7 @@ exports.plugin = {
       path: LOWERING_ROUTE + '/{file*}',
       async handler(request, h) {
 
-        const filePath = Path.join(loweringPath, request.params.file);
+        const filePath = checkPath(pathInside(loweringPath, request.params.file));
         await handleFileDelete(filePath);
         return h.response().code(204);
       },
@@ -484,7 +497,7 @@ exports.plugin = {
       path: IMAGE_ROUTE + '/filepond/revert',
       async handler(request, h) {
 
-        await handleFileDelete(Path.join(imagePath, request.payload));
+        await handleFileDelete(checkPath(pathInside(imagePath, request.payload)));
         return h.response().code(204);
       },
       config: {
@@ -505,7 +518,7 @@ exports.plugin = {
       path: IMAGE_ROUTE + '/{file*}',
       async handler(request, h) {
 
-        const filePath = Path.join(imagePath, request.params.file);
+        const filePath = checkPath(pathInside(imagePath, request.params.file));
         await handleFileDelete(filePath);
         return h.response().code(204);
       },

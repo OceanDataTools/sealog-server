@@ -29,6 +29,20 @@ All notable changes to this project will be documented in this file.
 * Lowerings of cruises hidden before this version may still be visible: hide them, or un-hide the cruise and hide it again. Un-hiding a cruise un-hides every lowering within its dates that the user may access, including any hidden separately (#267)
 * Changing IDs, dates, milestones, stats, access lists or any other admin-only field of a cruise or lowering needs an admin's token. So does changing a cruise that isn't in progress, or its lowerings. Check scripts that use a cruise manager's. See `docs/user-roles.md`
 
+## 2.7.1 (2027-01-02)
+
+**This release fixes serious security problems. Upgrade as soon as you can.** It changes nothing else, and needs no changes to the configuration or the web clients. See [the security advisory](https://github.com/OceanDataTools/sealog-server/security/advisories/GHSA-p7w8-p76r-632g).
+
+### Fixes
+
+* Only admins can create or edit admins, or give and take roles other than `cruise_manager`, `template_manager` and `event_logger`. Cruise managers could create admins and set their passwords, and any user could give themselves any role but `admin`
+* File routes, and the files attached when a cruise or lowering is updated, are limited to their own folders. A request could name a path outside them, letting users who can log events delete other files on the server, and cruise managers delete folders or move files into a cruise (#271)
+
+### Upgrade Notes
+
+* Check for admins, cruise managers and roles you don't recognize, as upgrading doesn't undo earlier changes. The security advisory covers what to do if you find any
+* Cruise managers can still create users, reset passwords, and add and remove the `cruise_manager`, `template_manager` and `event_logger` roles. They can no longer delete, disable or rename users, or give or take other roles; a user's other roles are kept when they edit them. The web clients still show those choices to cruise managers, and the server refuses them
+
 ## 2.7.0 (2026-11-29)
 
 ### Features
