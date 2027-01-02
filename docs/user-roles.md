@@ -16,6 +16,18 @@ Cruise managers and template managers are typically visiting scientists who may 
 
 Only admins can create, edit and delete system event templates. Those marked admin-only are listed just for admins and power loggers.
 
+## Managing user accounts
+
+| | Cruise managers | Admins |
+|---|---|---|
+| Create users, reset passwords | yes, except for admins and system users | yes |
+| Add and remove roles | only `cruise_manager`, `template_manager` and `event_logger` | all |
+| Change other users' username or full name; disable or delete users | no | yes |
+
+This lets a visiting scientist with the `cruise_manager` role look after the accounts of the others on board. A user's other roles are kept when a cruise manager edits them.
+
+Users can change their own username, full name and password, but not their own roles, unless they are a cruise manager or admin.
+
 ## Editing cruises and lowerings
 
 | | Cruise managers can edit | Admins only |
