@@ -213,5 +213,72 @@ describe('Auth API', () => {
     });
   });
 
-});
+  // ───────────────────────────────────────────────
+  // Accounts that only view
+  // ───────────────────────────────────────────────
+  describe('View-only accounts', () => {
+    const settingsPath = require.resolve('../config/server_settings.js.dist');
+    const rolesVar = 'SEALOG_SERVER_REGISTERING_USER_ROLES';
+    const originalRoles = process.env[rolesVar];
 
+    const rolesFor = (value) => {
+      if (value === undefined) {
+        delete process.env[rolesVar];
+      }
+      else {
+        process.env[rolesVar] = value;
+      }
+
+      delete require.cache[settingsPath];
+      return require(settingsPath).registeringUserRoles;
+    };
+
+    afterEach(() => {
+      rolesFor(originalRoles);
+      delete require.cache[settingsPath];
+    });
+
+    it('creates a guest that can view events but not add any', async () => {
+      // Each start in test mode creates the default users again
+      await server.stop();
+      server = await init();
+      const guest = await server.mongo.db.collection(usersTable).findOne({ username: 'guest' });
+      expect(guest.roles).to.equal(['event_watcher']);
+
+      const login = await server.inject({
+        method: 'POST',
+        url: '/sealog-server/api/v1/auth/login',
+        payload: { username: 'guest', password: '' }
+      });
+      expect(login.statusCode).to.equal(200);
+
+      const headers = { Authorization: 'Bearer ' + login.result.token };
+      const add = await server.inject({ method: 'POST', url: '/sealog-server/api/v1/events', headers, payload: { event_value: 'TEST' } });
+      expect(add.statusCode).to.equal(403);
+
+      const list = await server.inject({ method: 'GET', url: '/sealog-server/api/v1/events', headers });
+      expect([200, 404]).to.include(list.statusCode);
+    });
+
+    it('gives self-registered users the roles in the settings', async () => {
+      const { registeringUserRoles } = require('../config/server_settings');
+      const res = await server.inject({
+        method: 'POST',
+        url: '/sealog-server/api/v1/auth/register',
+        payload: { username: 'visitor', fullname: 'Visitor', email: 'visitor@example.com', password: 'visitorpass' }
+      });
+      expect(res.statusCode).to.equal(201);
+
+      const visitor = await db.collection(usersTable).findOne({ username: 'visitor' });
+      expect(visitor.roles).to.equal(registeringUserRoles);
+    });
+
+    it('reads the roles of self-registered users from the environment', () => {
+      expect(rolesFor(undefined)).to.equal(['event_watcher', 'event_logger']);
+      expect(rolesFor('')).to.equal(['event_watcher', 'event_logger']);
+      expect(rolesFor('event_watcher')).to.equal(['event_watcher']);
+      expect(rolesFor(' event_watcher, event_logger ,')).to.equal(['event_watcher', 'event_logger']);
+    });
+  });
+
+});

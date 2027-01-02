@@ -86,7 +86,7 @@ Using this technique scripts can be developed to allow scripts, software or even
 
 ### Submitting an event using python
 
-Submitting an event to sealog using python is very similar to the way it's done via the command-line.  First a JWT must be obtained, then the JWT is used to authenticate the event submission request.
+Submitting an event to sealog using python is very similar to the way it's done via the command-line.  First a JWT must be obtained, then the JWT is used to authenticate the event submission request.  The user needs a role that can log events, such as `event_logger`; the `guest` user can only view them.
 
 ```
 import requests
@@ -96,8 +96,8 @@ root_url = 'https://sealog-vehicle.oceandatatools.org:9200/sealog-server'
 api_path = '/api/v1/auth/login'
 
 payload = {
-  "username": "guest",
-  "password": ""
+  "username": "<username>",
+  "password": "<password>"
 }
 
 r = requests.post(root_url + api_path, data=payload)
