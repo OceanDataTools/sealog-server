@@ -1,6 +1,5 @@
 const Boom = require('@hapi/boom');
 const Fs = require('fs');
-const Tmp = require('tmp');
 const Path = require('path');
 const { AsyncParser } = require('@json2csv/node');
 const Deepcopy = require('deepcopy');
@@ -36,7 +35,8 @@ const {
 
 const {
   rmPath,
-  mvFilesToDir
+  mvFilesToDir,
+  uploadFolder
 } = require('../../../lib/utils');
 
 const flattenCruiseObjs = (cruise_objs) => {
@@ -796,12 +796,17 @@ exports.plugin = {
           }
         }
 
+        const files = request.payload.cruise_additional_meta?.cruise_files;
+        if (files && !(Array.isArray(files) && files.every((file) => uploadFolder(file, request.params.id)))) {
+          return Boom.badRequest('cruise_files must be the names given to files uploaded for this cruise');
+        }
+
         //move files from tmp directory to permanent directory
         if (request.payload.cruise_additional_meta && request.payload.cruise_additional_meta.cruise_files) {
           try {
             request.payload.cruise_additional_meta.cruise_files.map((file) => {
 
-              mvFilesToDir(Path.join(Tmp.tmpdir,file), Path.join(cruisePath, request.params.id), true);
+              mvFilesToDir(uploadFolder(file, request.params.id), Path.join(cruisePath, request.params.id), true);
             });
 
           }
